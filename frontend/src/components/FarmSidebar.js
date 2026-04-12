@@ -15,12 +15,12 @@ import {
 
 const navItems = [
   { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
-  { label: 'Smart Irrigation', icon: Droplets, href: '#' },
+  { label: 'Smart Irrigation', icon: Droplets, href: '/smart-irrigation' },
   { label: 'Crop Advisor', icon: Sprout, href: '/crop-advisor' },
-  { label: 'Pest & Disease Detection', icon: Bug, href: '#' },
-  { label: 'Fertilizer Recommendation', icon: Leaf, href: '#' },
-  { label: 'Resources', icon: Tractor, href: '#' },
-  { label: 'AI Chatbot', icon: MessageSquareText, href: '#' },
+  { label: 'Pest & Disease Detection', icon: Bug, href: '/pest-disease-detection' },
+  { label: 'Fertilizer Recommendation', icon: Leaf, href: '/fertilizer-recommendation' },
+  { label: 'Resources', icon: Tractor, href: '/resources' },
+  { label: 'AI Chatbot', icon: MessageSquareText, href: '/ai-chatbot' },
   { label: 'Settings', icon: Settings, href: '#' },
 ];
 
@@ -39,7 +39,12 @@ export default function FarmSidebar() {
         {navItems.map(({ label, icon: Icon, href }) => {
           const isActive =
             (href === '/dashboard' && pathname === '/dashboard') ||
-            (href === '/crop-advisor' && pathname === '/crop-advisor');
+            (href === '/crop-advisor' && pathname === '/crop-advisor') ||
+            (href === '/smart-irrigation' && pathname === '/smart-irrigation') ||
+            (href === '/pest-disease-detection' && pathname === '/pest-disease-detection') ||
+            (href === '/fertilizer-recommendation' && pathname === '/fertilizer-recommendation') ||
+            (href === '/resources' && pathname === '/resources') ||
+            (href === '/ai-chatbot' && pathname === '/ai-chatbot');
 
           return (
             <Link
