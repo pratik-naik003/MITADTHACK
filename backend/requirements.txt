@@ -12,3 +12,8 @@ python-multipart
 python-dotenv
 httpx
 openai
+livekit-api
+livekit-agents==1.4.4
+livekit-plugins-openai==1.4.4
+livekit-plugins-sarvam==1.4.4
+livekit-plugins-silero

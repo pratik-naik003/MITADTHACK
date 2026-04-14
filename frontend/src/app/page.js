@@ -1,64 +1,81 @@
-import Image from "next/image";
+import Link from 'next/link';
+import { MessageSquareText, Radar, Sprout, Waves } from 'lucide-react';
+
+const cards = [
+  {
+    title: 'Farm Voice Assistant',
+    description: 'Talk to one AI farm assistant for irrigation, fertilizer, crop, and pest guidance.',
+    href: '/voice-agent',
+    icon: Waves,
+  },
+  {
+    title: 'Irrigation Agent Lab',
+    description: 'Inspect the event stream and decision trace for your irrigation agent flows.',
+    href: '/irrigation-agent',
+    icon: Radar,
+  },
+  {
+    title: 'Crop Advisor',
+    description: 'Review crop-stage recommendations and practical agronomy suggestions.',
+    href: '/crop-advisor',
+    icon: Sprout,
+  },
+  {
+    title: 'AI Chatbot',
+    description: 'Use the text-based assistant when voice is not convenient in the field.',
+    href: '/ai-chatbot',
+    icon: MessageSquareText,
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#eef9ef,_#dff0de_42%,_#cde2cc)] px-6 py-10 text-emerald-950 md:px-10">
+      <main className="mx-auto flex max-w-6xl flex-col gap-10">
+        <section className="rounded-[2rem] border border-emerald-200/70 bg-white/85 p-8 shadow-sm backdrop-blur md:p-10">
+          <p className="text-sm font-semibold uppercase tracking-[0.28em] text-emerald-700">
+            AI Smart Farming Platform
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">
+            One place for smart irrigation, crop intelligence, and voice-first field support.
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-emerald-800 md:text-lg">
+            The new farm voice assistant lets you ask questions naturally while inspecting crops,
+            irrigation lines, fertilizer timing, or disease symptoms in the field.
+          </p>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/voice-agent"
+              className="rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+            >
+              Open Voice Assistant
+            </Link>
+            <Link
+              href="/dashboard"
+              className="rounded-2xl border border-emerald-200 bg-white px-5 py-3 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-50"
+            >
+              View Dashboard
+            </Link>
+          </div>
+        </section>
+
+        <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          {cards.map(({ title, description, href, icon: Icon }) => (
+            <Link
+              key={title}
+              href={href}
+              className="group rounded-[1.75rem] border border-emerald-200/70 bg-white/90 p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+            >
+              <div className="inline-flex rounded-2xl bg-emerald-50 p-3 text-emerald-700 ring-1 ring-emerald-100">
+                <Icon size={22} />
+              </div>
+              <h2 className="mt-5 text-xl font-semibold tracking-tight">{title}</h2>
+              <p className="mt-2 text-sm leading-6 text-emerald-800">{description}</p>
+              <p className="mt-5 text-sm font-semibold text-emerald-700">Open module</p>
+            </Link>
+          ))}
+        </section>
       </main>
     </div>
   );

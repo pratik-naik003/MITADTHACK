@@ -42,6 +42,13 @@ class Settings(BaseModel):
 
     openweather_api_key: str = ""
     openweather_city: str = "Pune"
+    livekit_url: str = ""
+    livekit_api_key: str = ""
+    livekit_api_secret: str = ""
+    livekit_token_ttl_minutes: int = 30
+    voice_agent_name: str = "farm-voice-agent"
+    sarvam_api_key: str = ""
+    voice_language_code: str = "en-IN"
 
     @property
     def resolved_supabase_url(self) -> str:
@@ -77,5 +84,12 @@ def get_settings() -> Settings:
         "default_farmer_name": os.getenv("DEFAULT_FARMER_NAME", "Default Farmer"),
         "openweather_api_key": os.getenv("OPENWEATHER_API_KEY", ""),
         "openweather_city": os.getenv("OPENWEATHER_CITY", "Pune"),
+        "livekit_url": os.getenv("LIVEKIT_URL", ""),
+        "livekit_api_key": os.getenv("LIVEKIT_API_KEY", ""),
+        "livekit_api_secret": os.getenv("LIVEKIT_API_SECRET", ""),
+        "livekit_token_ttl_minutes": int(os.getenv("LIVEKIT_TOKEN_TTL_MINUTES", "30")),
+        "voice_agent_name": os.getenv("VOICE_AGENT_NAME", "farm-voice-agent"),
+        "sarvam_api_key": os.getenv("SARVAM_API_KEY", ""),
+        "voice_language_code": os.getenv("VOICE_LANGUAGE_CODE", "en-IN"),
     }
     return Settings(**data)

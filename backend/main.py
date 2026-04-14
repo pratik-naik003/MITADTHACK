@@ -26,6 +26,7 @@ from api.agent_ui_routes import router as agent_ui_router
 from api.chat_routes import router as chat_router
 from api.crop_routes import router as crop_router
 from api.fertilizer_routes import router as fertilizer_router
+from api.voice_routes import router as voice_router
 from config.settings import get_settings
 from db.init_db import create_tables, seed_default_farmer
 from db.session import SessionLocal
@@ -96,6 +97,7 @@ app.include_router(agent_ui_router)
 app.include_router(chat_router)
 app.include_router(crop_router)
 app.include_router(fertilizer_router)
+app.include_router(voice_router)
 
 
 # ---------------------------------------------------------------------------
