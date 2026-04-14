@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+pydantic
+sqlalchemy
+psycopg2
+langchain
+langgraph
+langchain-cerebras
+langchain-google-genai
+Pillow
+python-multipart
+python-dotenv

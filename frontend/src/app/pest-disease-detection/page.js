@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import FarmSidebar from '@/components/FarmSidebar';
 import FarmTopHeader from '@/components/FarmTopHeader';
+import { getApiBaseUrl } from '@/lib/backend';
 
 const fallbackDetection = {
   disease: 'Early Blight',
@@ -118,7 +119,7 @@ export default function PestDiseaseDetectionPage() {
     formData.append('image', selectedImage);
 
     try {
-      const response = await fetch('/api/ai/disease-detection', {
+      const response = await fetch(`${getApiBaseUrl()}/ai/crop-analysis/analyze`, {
         method: 'POST',
         body: formData,
       });
@@ -128,12 +129,18 @@ export default function PestDiseaseDetectionPage() {
       }
 
       const payload = await response.json();
+      const analysis = payload?.analysis || {};
+
       setResult({
-        disease: payload?.disease ?? fallbackDetection.disease,
-        confidence: payload?.confidence ?? fallbackDetection.confidence,
-        severity: payload?.severity ?? fallbackDetection.severity,
-        treatmentPlan: payload?.treatmentPlan ?? fallbackDetection.treatmentPlan,
-        products: payload?.products ?? fallbackDetection.products,
+        disease: analysis.possible_causes?.[0] ?? fallbackDetection.disease,
+        confidence: analysis.confidence === 'high' ? 92 : analysis.confidence === 'medium' ? 75 : 55,
+        severity: analysis.severity ? analysis.severity.charAt(0).toUpperCase() + analysis.severity.slice(1) : fallbackDetection.severity,
+        treatmentPlan: {
+          preventive: analysis.advice ? [analysis.advice] : fallbackDetection.treatmentPlan.preventive,
+          curative: analysis.symptoms ? [analysis.symptoms] : fallbackDetection.treatmentPlan.curative,
+          irrigationAdjustments: fallbackDetection.treatmentPlan.irrigationAdjustments,
+        },
+        products: fallbackDetection.products,
       });
     } catch {
       setResult(fallbackDetection);

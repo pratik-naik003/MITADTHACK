@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import FarmSidebar from '@/components/FarmSidebar';
 import FarmTopHeader from '@/components/FarmTopHeader';
+import { fetchFromBackend } from '@/lib/backend';
 
 const fallbackSensorData = {
   soilMoisture: 62,
@@ -68,17 +69,13 @@ export default function FertilizerRecommendationPage() {
     async function fetchLatestSensors() {
       setIsSensorLoading(true);
       try {
-        const response = await fetch('/api/sensors/latest');
-        if (!response.ok) {
-          throw new Error('Sensor endpoint unavailable');
-        }
+        const payload = await fetchFromBackend('/dashboard/overview');
 
-        const payload = await response.json();
         const normalized = {
-          soilMoisture: payload?.soilMoisture ?? fallbackSensorData.soilMoisture,
-          temperature: payload?.temperature ?? fallbackSensorData.temperature,
-          humidity: payload?.humidity ?? fallbackSensorData.humidity,
-          ph: payload?.ph ?? fallbackSensorData.ph,
+          soilMoisture: payload?.soilMoisturePercent ?? fallbackSensorData.soilMoisture,
+          temperature: payload?.temperatureC ?? fallbackSensorData.temperature,
+          humidity: payload?.humidityPercent ?? fallbackSensorData.humidity,
+          ph: payload?.phLevel ?? fallbackSensorData.ph,
         };
         setSensorData(normalized);
         setFormState((state) => ({ ...state, soilPh: String(normalized.ph) }));
@@ -115,7 +112,7 @@ export default function FertilizerRecommendationPage() {
     setError('');
 
     try {
-      const response = await fetch('/api/ai/fertilizer-recommendation', {
+      const payload = await fetchFromBackend('/ai/fertilizer/recommend', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -127,11 +124,6 @@ export default function FertilizerRecommendationPage() {
         }),
       });
 
-      if (!response.ok) {
-        throw new Error('Fertilizer recommendation endpoint unavailable');
-      }
-
-      const payload = await response.json();
       setRecommendation({
         nutrients: payload?.nutrients ?? fallbackRecommendation.nutrients,
         products: payload?.products ?? fallbackRecommendation.products,

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import FarmSidebar from '@/components/FarmSidebar';
 import FarmTopHeader from '@/components/FarmTopHeader';
+import { fetchFromBackend, getApiBaseUrl } from '@/lib/backend';
 
 const IrrigationAnalyticsCharts = dynamic(() => import('./IrrigationAnalyticsCharts'), {
   ssr: false,
@@ -138,7 +139,87 @@ export default function SmartIrrigationPage() {
     waterSaving: false,
   });
 
+  const [liveOverview, setLiveOverview] = useState(null);
+  const [liveIrrigation, setLiveIrrigation] = useState(null);
+  const [liveHistory, setLiveHistory] = useState([]);
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const [ov, ir, hist] = await Promise.all([
+          fetchFromBackend('/dashboard/overview'),
+          fetchFromBackend('/dashboard/irrigation'),
+          fetchFromBackend('/ai/irrigation/history?limit=5')
+        ]);
+        setLiveOverview(ov);
+        setLiveIrrigation(ir);
+        setLiveHistory(hist.decisions || []);
+      } catch (e) {
+        console.error('Failed to load live irrigation data', e);
+      }
+    }
+    loadData();
+    const interval = setInterval(loadData, 10000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const updateIrrigation = async (payload) => {
+    try {
+      const updated = await fetchFromBackend('/dashboard/irrigation', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      setLiveIrrigation(updated);
+    } catch {
+      console.error('Could not update irrigation');
+    }
+  };
+
   const analyticsData = useMemo(() => analyticsDataByRange[selectedRange], [selectedRange]);
+
+  const displayOverviewCards = useMemo(() => {
+    if (!liveOverview || !liveIrrigation) return overviewCards;
+    return [
+      { label: 'Pump Status', value: liveIrrigation.status === 'ON' ? 'Running' : 'Stopped', detail: 'Main pump online', icon: Power },
+      { label: 'Valve Status', value: liveIrrigation.status === 'ON' ? '1 Open / 8 Closed' : 'All Closed', detail: 'Across active zones', icon: Workflow },
+      { label: 'Water Used Today', value: `${Math.round(liveOverview.waterUsageTodayLiters)} L`, detail: 'Updated recently', icon: Waves },
+      { label: 'Last Irrigation Time', value: '--:--', detail: 'Based on sensor data', icon: CalendarClock },
+      {
+        label: 'AI Recommendation',
+        value: liveIrrigation.recommendation,
+        detail: `Focusing on ${liveIrrigation.activeZone}`,
+        icon: Lightbulb,
+      },
+    ];
+  }, [liveOverview, liveIrrigation]);
+
+  const displayZones = useMemo(() => {
+    if (!liveOverview || !liveIrrigation) return zones;
+    return zones.map(z => {
+      if (z.name === liveIrrigation.activeZone) {
+        return {
+          ...z,
+          moisture: `${liveOverview.soilMoisturePercent}%`,
+          running: liveIrrigation.status === 'ON',
+          aiRecommendation: liveHistory[0]?.irrigation_required ? 'Irrigate' : 'Wait',
+          duration: `${liveHistory[0]?.valve_time ?? 0} min`,
+        };
+      }
+      return z;
+    });
+  }, [liveOverview, liveIrrigation, liveHistory]);
+
+  const displayLog = useMemo(() => {
+    if (!liveHistory.length) return activityLog;
+    return liveHistory.map(entry => ({
+      time: new Date(entry.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      zone: entry.device_id === 'node_1' ? 'Zone A' : entry.device_id,
+      action: entry.irrigation_required ? `Requires ${entry.water_volume}L` : 'No irrigation needed',
+      waterUsed: `${entry.water_volume} L`,
+      trigger: entry.source === 'llm' ? 'AI (Cerebras)' : 'AI (Fallback)',
+    }));
+  }, [liveHistory]);
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#f3fbf0,_#e4f4e0_45%,_#d6e9d2)] text-emerald-950">
@@ -152,7 +233,7 @@ export default function SmartIrrigationPage() {
           />
 
           <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-            {overviewCards.map(({ label, value, detail, icon: Icon }) => (
+            {displayOverviewCards.map(({ label, value, detail, icon: Icon }) => (
               <article
                 key={label}
                 className="rounded-2xl border border-emerald-200/70 bg-white/85 p-4 shadow-sm backdrop-blur"
@@ -181,14 +262,14 @@ export default function SmartIrrigationPage() {
             </div>
 
             <div className="grid gap-4 lg:grid-cols-3">
-              {zones.map((zone) => (
+              {displayZones.map((zone) => (
                 <article key={zone.id} className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h4 className="text-base font-semibold text-emerald-900">{zone.name}</h4>
                       <p className="text-sm text-emerald-700">{zone.cropType}</p>
                     </div>
-                    <span className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                    <span className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${zone.running ? 'bg-emerald-600 text-white' : 'bg-white text-emerald-800'}`}>
                       {zone.running ? 'Running' : 'Idle'}
                     </span>
                   </div>
@@ -217,21 +298,24 @@ export default function SmartIrrigationPage() {
                   <div className="mt-4 grid gap-2 sm:grid-cols-3">
                     <button
                       type="button"
+                      onClick={() => updateIrrigation({ zone: zone.name, state: 'ON', command_source: 'smart-irrigation-panel' })}
                       className="rounded-xl bg-emerald-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800"
                     >
-                      Start Irrigation
+                      Start
                     </button>
                     <button
                       type="button"
+                      onClick={() => updateIrrigation({ zone: zone.name, state: 'OFF', command_source: 'smart-irrigation-panel' })}
                       className="rounded-xl bg-amber-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-amber-700"
                     >
-                      Stop Irrigation
+                      Stop
                     </button>
                     <button
                       type="button"
+                      onClick={() => updateIrrigation({ zone: zone.name })}
                       className="rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100"
                     >
-                      Schedule
+                      Select
                     </button>
                   </div>
                 </article>
@@ -326,7 +410,7 @@ export default function SmartIrrigationPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-emerald-100 bg-white">
-                    {activityLog.map((event) => (
+                    {displayLog.map((event) => (
                       <tr key={`${event.time}-${event.zone}-${event.action}`}>
                         <td className="whitespace-nowrap px-4 py-3 font-medium text-emerald-900">{event.time}</td>
                         <td className="whitespace-nowrap px-4 py-3 text-emerald-800">{event.zone}</td>

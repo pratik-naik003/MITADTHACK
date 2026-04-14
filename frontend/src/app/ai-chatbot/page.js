@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Bot, Loader2, Send, Sprout, User } from 'lucide-react';
 import FarmSidebar from '@/components/FarmSidebar';
 import FarmTopHeader from '@/components/FarmTopHeader';
+import { fetchFromBackend } from '@/lib/backend';
 
 const fallbackContext = {
   sensors: {
@@ -85,38 +86,24 @@ export default function AIChatbotPage() {
   const loadFarmContext = async () => {
     setIsContextLoading(true);
     try {
-      const [sensorRes, weatherRes, cropRes] = await Promise.all([
-        fetch('/api/sensors/latest'),
-        fetch('/api/weather/current'),
-        fetch('/api/crops/current'),
-      ]);
-
-      if (!sensorRes.ok || !weatherRes.ok || !cropRes.ok) {
-        throw new Error('One or more context endpoints failed.');
-      }
-
-      const [sensorsPayload, weatherPayload, cropPayload] = await Promise.all([
-        sensorRes.json(),
-        weatherRes.json(),
-        cropRes.json(),
+      const [sensorsPayload, weatherPayload] = await Promise.all([
+        fetchFromBackend('/dashboard/overview'),
+        fetchFromBackend('/dashboard/weather'),
       ]);
 
       const resolvedContext = {
         sensors: {
-          soilMoisture: sensorsPayload?.soilMoisture ?? fallbackContext.sensors.soilMoisture,
-          temperature: sensorsPayload?.temperature ?? fallbackContext.sensors.temperature,
-          humidity: sensorsPayload?.humidity ?? fallbackContext.sensors.humidity,
-          ph: sensorsPayload?.ph ?? fallbackContext.sensors.ph,
+          soilMoisture: sensorsPayload?.soilMoisturePercent ?? fallbackContext.sensors.soilMoisture,
+          temperature: sensorsPayload?.temperatureC ?? fallbackContext.sensors.temperature,
+          humidity: sensorsPayload?.humidityPercent ?? fallbackContext.sensors.humidity,
+          ph: sensorsPayload?.phLevel ?? fallbackContext.sensors.ph,
         },
         weather: {
-          condition: weatherPayload?.condition ?? fallbackContext.weather.condition,
-          rainChance: weatherPayload?.rainChance ?? fallbackContext.weather.rainChance,
-          temperature: weatherPayload?.temperature ?? fallbackContext.weather.temperature,
+          condition: weatherPayload?.summary ?? fallbackContext.weather.condition,
+          rainChance: weatherPayload?.rainProbabilityPercent ?? fallbackContext.weather.rainChance,
+          temperature: weatherPayload?.temperatureForecastC?.max ?? fallbackContext.weather.temperature,
         },
-        crop: {
-          name: cropPayload?.name ?? fallbackContext.crop.name,
-          growthStage: cropPayload?.growthStage ?? fallbackContext.crop.growthStage,
-        },
+        crop: fallbackContext.crop,
       };
 
       setContext(resolvedContext);
@@ -149,7 +136,19 @@ export default function AIChatbotPage() {
     setIsSending(true);
 
     const latestContext = await loadFarmContext();
-    const reply = buildContextAwareReply(text, latestContext);
+    
+    let reply;
+    try {
+      const payload = await fetchFromBackend('/ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, context: latestContext }),
+      });
+      reply = payload.reply;
+    } catch {
+      reply = buildContextAwareReply(text, latestContext);
+    }
+    
     const assistantMessage = {
       id: `assistant-${Date.now()}`,
       role: 'assistant',

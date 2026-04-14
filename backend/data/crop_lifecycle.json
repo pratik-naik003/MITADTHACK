@@ -1,0 +1,149 @@
+{
+  "ragi": {
+    "name": "Ragi (Finger Millet)",
+    "season": "Kharif and Late Rabi",
+    "durationDays": "95-120 days",
+    "sowingWindow": "June-July or September-October",
+    "currentStage": 2,
+    "lifecycle": [
+      {
+        "stage": "Land Preparation",
+        "window": "Day -14 to Day 0",
+        "advisory": "Plough field 2 to 3 times, remove weeds, and add well-decomposed farmyard manure before final leveling."
+      },
+      {
+        "stage": "Seed Selection and Treatment",
+        "window": "Day -1 to Day 0",
+        "advisory": "Use certified seeds and treat with bio-fungicide to reduce early fungal infection in nursery and main field."
+      },
+      {
+        "stage": "Sowing or Transplanting",
+        "window": "Day 0 to Day 7",
+        "advisory": "Sow seeds in moist soil at shallow depth with proper spacing; ensure light irrigation after sowing for uniform germination."
+      },
+      {
+        "stage": "Early Vegetative Growth",
+        "window": "Day 8 to Day 35",
+        "advisory": "Monitor moisture, perform first weeding, and apply basal nutrients based on soil test for healthy tiller development."
+      },
+      {
+        "stage": "Tillering and Crop Establishment",
+        "window": "Day 36 to Day 60",
+        "advisory": "Top-dress nitrogen in split dose, maintain weed control, and avoid standing water around root zone."
+      },
+      {
+        "stage": "Panicle Initiation and Flowering",
+        "window": "Day 61 to Day 85",
+        "advisory": "Maintain moderate irrigation, avoid moisture stress, and scout for blast symptoms during humid weather."
+      },
+      {
+        "stage": "Grain Filling and Maturity",
+        "window": "Day 86 to Day 110",
+        "advisory": "Reduce irrigation frequency and protect panicles from bird damage; stop irrigation before physiological maturity."
+      },
+      {
+        "stage": "Harvesting and Post-Harvest",
+        "window": "Day 111 to Day 120",
+        "advisory": "Harvest when ear heads turn brown and grains are hard; dry produce properly before storage."
+      }
+    ]
+  },
+  "bajra": {
+    "name": "Bajra (Pearl Millet)",
+    "season": "Kharif",
+    "durationDays": "75-95 days",
+    "sowingWindow": "June-July",
+    "currentStage": 3,
+    "lifecycle": [
+      {
+        "stage": "Land Preparation",
+        "window": "Day -10 to Day 0",
+        "advisory": "Prepare fine tilth using 2 ploughings and add organic manure before sowing for better root growth."
+      },
+      {
+        "stage": "Seed Treatment",
+        "window": "Day -1 to Day 0",
+        "advisory": "Treat seeds with recommended bio-agent or fungicide to minimize seed and soil-borne diseases."
+      },
+      {
+        "stage": "Sowing",
+        "window": "Day 0 to Day 5",
+        "advisory": "Sow at 3 to 4 cm depth with row spacing of around 45 cm and ensure optimum plant population after germination."
+      },
+      {
+        "stage": "Germination and Establishment",
+        "window": "Day 6 to Day 20",
+        "advisory": "Check seedling stand, fill gaps if needed, and provide light irrigation when dry spell continues."
+      },
+      {
+        "stage": "Vegetative Growth",
+        "window": "Day 21 to Day 40",
+        "advisory": "Complete first weeding and apply top-dress nitrogen in split dose for vigorous tiller formation."
+      },
+      {
+        "stage": "Booting and Flowering",
+        "window": "Day 41 to Day 60",
+        "advisory": "Avoid water stress during booting and flowering; monitor for downy mildew and shoot fly damage."
+      },
+      {
+        "stage": "Grain Filling",
+        "window": "Day 61 to Day 80",
+        "advisory": "Maintain balanced moisture and inspect heads for pest damage; avoid excess irrigation at this stage."
+      },
+      {
+        "stage": "Harvesting",
+        "window": "Day 81 to Day 95",
+        "advisory": "Harvest when ear heads become compact and grains harden; dry panicles well before threshing and storage."
+      }
+    ]
+  },
+  "maize": {
+    "name": "Maize (Corn)",
+    "season": "Kharif, Rabi, and Spring",
+    "durationDays": "90-120 days",
+    "sowingWindow": "June-July or October-November",
+    "currentStage": 2,
+    "lifecycle": [
+      {
+        "stage": "Field Preparation",
+        "window": "Day -12 to Day 0",
+        "advisory": "Create well-drained seedbed with uniform leveling and apply farmyard manure before planting."
+      },
+      {
+        "stage": "Seed Selection and Sowing",
+        "window": "Day 0 to Day 4",
+        "advisory": "Use high-vigor hybrid seed, maintain proper row and plant spacing, and sow at 4 to 5 cm depth."
+      },
+      {
+        "stage": "Emergence and Early Growth",
+        "window": "Day 5 to Day 20",
+        "advisory": "Ensure even emergence, control early weeds, and maintain moist soil without waterlogging."
+      },
+      {
+        "stage": "Knee-High Stage",
+        "window": "Day 21 to Day 40",
+        "advisory": "Apply first top-dress nitrogen and perform interculture operations to improve aeration and root spread."
+      },
+      {
+        "stage": "Grand Growth and Tasseling",
+        "window": "Day 41 to Day 65",
+        "advisory": "Provide regular irrigation and monitor stem borer and foliar diseases during rapid growth."
+      },
+      {
+        "stage": "Silking and Pollination",
+        "window": "Day 66 to Day 80",
+        "advisory": "Avoid stress during silking for good grain set; keep field free from severe moisture fluctuations."
+      },
+      {
+        "stage": "Grain Development",
+        "window": "Day 81 to Day 105",
+        "advisory": "Irrigate at critical intervals and protect cobs from earhead pests and fungal infections."
+      },
+      {
+        "stage": "Harvesting and Drying",
+        "window": "Day 106 to Day 120",
+        "advisory": "Harvest when husks dry and kernels harden; dry cobs to safe moisture before shelling and storage."
+      }
+    ]
+  }
+}

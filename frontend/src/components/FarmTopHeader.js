@@ -2,7 +2,10 @@
 
 import { Bell } from 'lucide-react';
 
-export default function FarmTopHeader({ title, subtitle }) {
+export default function FarmTopHeader({ title, subtitle, weatherSummary, rainChance }) {
+  const summary = weatherSummary || '27°C, Light Breeze';
+  const rainText = rainChance ?? 64;
+
   return (
     <header className="rounded-3xl border border-emerald-200/60 bg-white/85 p-4 shadow-sm backdrop-blur md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -14,8 +17,8 @@ export default function FarmTopHeader({ title, subtitle }) {
 
         <div className="flex items-center gap-3">
           <div className="rounded-2xl bg-emerald-100 px-4 py-2 text-sm text-emerald-900">
-            <p className="font-medium">Weather: 27°C, Light Breeze</p>
-            <p className="text-xs text-emerald-700">Rain chance 64% this evening</p>
+            <p className="font-medium">Weather: {summary}</p>
+            <p className="text-xs text-emerald-700">Rain chance {rainText}% this evening</p>
           </div>
           <button
             className="relative rounded-xl border border-emerald-200 bg-white p-3 text-emerald-800 hover:bg-emerald-50"

@@ -1,20 +1,64 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Sprout } from 'lucide-react';
-import cropLifecycleData from '@/data/cropLifecycle.json';
 import FarmSidebar from '@/components/FarmSidebar';
 import FarmTopHeader from '@/components/FarmTopHeader';
+import localCropLifecycleData from '@/data/cropLifecycle.json';
+import { fetchFromBackend, getApiBaseUrl } from '@/lib/backend';
 
-const cropSelectorItems = [
-  { key: 'ragi', shortLabel: 'Ragi', subtitle: 'Finger Millet' },
-  { key: 'bajra', shortLabel: 'Bajra', subtitle: 'Pearl Millet' },
-  { key: 'maize', shortLabel: 'Maize', subtitle: 'Corn' },
-];
+function getSubtitle(name) {
+  const open = name.indexOf('(');
+  const close = name.indexOf(')');
+  if (open !== -1 && close !== -1 && close > open) {
+    return name.slice(open + 1, close);
+  }
+  return 'Crop';
+}
+
+function getShortLabel(name) {
+  return name.split('(')[0].trim();
+}
 
 export default function CropAdvisorPage() {
   const [selectedCrop, setSelectedCrop] = useState('bajra');
-  const selectedCropLifecycle = cropLifecycleData[selectedCrop];
+  const [cropData, setCropData] = useState(localCropLifecycleData);
+  const [cropList, setCropList] = useState([
+    { key: 'ragi', name: 'Ragi (Finger Millet)' },
+    { key: 'bajra', name: 'Bajra (Pearl Millet)' },
+    { key: 'maize', name: 'Maize (Corn)' },
+  ]);
+  const [errorText, setErrorText] = useState('');
+
+  useEffect(() => {
+    const loadCropData = async () => {
+      try {
+        const [listResponse, lifecycleResponse] = await Promise.all([
+          fetchFromBackend('/crop-advisor/crops'),
+          fetchFromBackend('/crop-advisor/lifecycle'),
+        ]);
+
+        setCropList(listResponse.crops || []);
+        setCropData(lifecycleResponse || localCropLifecycleData);
+        setErrorText('');
+      } catch {
+        setErrorText(`Showing local advisory fallback. Backend: ${getApiBaseUrl()}`);
+      }
+    };
+
+    loadCropData();
+  }, []);
+
+  const selectedCropLifecycle = cropData[selectedCrop] || localCropLifecycleData.bajra;
+
+  const cropSelectorItems = useMemo(() => {
+    const sourceList = cropList.length > 0 ? cropList : Object.keys(cropData).map((key) => ({ key, name: cropData[key].name }));
+    return sourceList.map((crop) => ({
+      key: crop.key,
+      shortLabel: getShortLabel(crop.name),
+      subtitle: getSubtitle(crop.name),
+    }));
+  }, [cropData, cropList]);
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#f3fbf0,_#e4f4e0_45%,_#d6e9d2)] text-emerald-950">
@@ -22,10 +66,13 @@ export default function CropAdvisorPage() {
         <FarmSidebar />
 
         <main className="flex-1 space-y-5">
-          <FarmTopHeader
-            title="Crop Advisor"
-            subtitle="Choose a crop to view complete guidance from seed sowing to harvesting."
-          />
+          <FarmTopHeader title="Crop Advisor" subtitle="Choose a crop to view complete guidance from seed sowing to harvesting." />
+
+          {errorText ? (
+            <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              {errorText}
+            </p>
+          ) : null}
 
           <section className="rounded-3xl border border-emerald-200/70 bg-white/90 p-5 shadow-sm">
             <h3 className="text-lg font-semibold">Select Crop</h3>
