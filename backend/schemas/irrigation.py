@@ -20,6 +20,10 @@ class IrrigationDecisionInput(BaseModel):
 
 
 class IrrigationDecisionOutput(BaseModel):
+    zone_id: str | int | None = None
+    irrigate: bool | None = None
+    water_amount: float | None = None
+    reason: str | None = None
     irrigation_required: bool
     moisture_deficit: float
     priority: str

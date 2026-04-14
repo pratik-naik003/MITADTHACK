@@ -7,29 +7,32 @@ and adds frontend-oriented endpoints for dashboard and crop advisory screens.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
+import math
 from collections import deque
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query, Request, Depends
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from sqlalchemy.orm import Session
 
 from api.ai_routes import router as ai_router
+from api.agent_ui_routes import router as agent_ui_router
 from api.chat_routes import router as chat_router
 from api.crop_routes import router as crop_router
 from api.fertilizer_routes import router as fertilizer_router
 from config.settings import get_settings
 from db.init_db import create_tables, seed_default_farmer
-from db.session import get_db_session, SessionLocal
-from services import irrigation_service, sensor_service
+from db.session import SessionLocal
+from services import irrigation_service, sensor_service, weather_service
 
 logger = logging.getLogger(__name__)
+_background_tasks: list[asyncio.Task[Any]] = []
 
 # ---------------------------------------------------------------------------
 # App lifespan — bootstrap DB on startup
@@ -37,19 +40,46 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Create tables and seed default farmer on startup."""
-    logger.info("Starting up — creating tables and seeding default farmer")
+    """Create tables, seed baseline data, and start scheduler loops."""
+    logger.info("Starting up: creating tables and baseline records")
     try:
+        settings = get_settings()
         create_tables()
         with SessionLocal() as session:
             seed_default_farmer(session)
-        logger.info("Database bootstrapped successfully")
+            zones = irrigation_service.parse_zone_ids(settings.zone_ids)
+            for zone_id in zones:
+                ensure_device(zone_id)
+            irrigation_service.simulate_historical_sensor_data(
+                session,
+                farmer_id=settings.default_farmer_id,
+                zone_ids=zones,
+                days=10,
+                step_minutes=60,
+            )
+        _background_tasks.clear()
+        _background_tasks.extend(
+            [
+                asyncio.create_task(_sensor_fetch_loop(), name="sensor-fetch-loop"),
+                asyncio.create_task(_irrigation_decision_loop(), name="irrigation-decision-loop"),
+            ]
+        )
+        logger.info("Startup completed")
     except Exception:
         logger.exception(
-            "Database bootstrap failed — server will start but DB features "
-            "may be unavailable until the connection is restored"
+            "Startup bootstrap failed; server will run but scheduler or DB features may degrade"
         )
     yield
+    for task in _background_tasks:
+        task.cancel()
+    for task in _background_tasks:
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+        except Exception:
+            logger.exception("Background task ended with error: %s", task.get_name())
+    _background_tasks.clear()
 
 app = FastAPI(title="AI Smart Farming Backend", version="2.0.0", lifespan=lifespan)
 
@@ -62,6 +92,7 @@ app.add_middleware(
 
 # Include routers
 app.include_router(ai_router)
+app.include_router(agent_ui_router)
 app.include_router(chat_router)
 app.include_router(crop_router)
 app.include_router(fertilizer_router)
@@ -87,6 +118,8 @@ irrigation_recommendations = {
     "Zone B": "Continue low-flow irrigation for 20 minutes to maintain moisture balance.",
     "Zone C": "Start irrigation in 10 minutes. Predicted moisture drop due to wind.",
 }
+zone_to_label = {"node_1": "Zone A", "node_2": "Zone B"}
+label_to_zone = {value: key for key, value in zone_to_label.items()}
 
 device_state: dict[str, dict[str, Any]] = {
     "node_1": {
@@ -150,6 +183,123 @@ def ensure_device(device_id: str) -> None:
             "updatedAt": None,
         }
         sensor_history[device_id] = deque(maxlen=500)
+
+
+def _deterministic_live_sample(device_id: str) -> dict[str, float]:
+    """Generate deterministic live sensor values for scheduler fetch cycles."""
+    now = datetime.now()
+    zone_offset = 0.0 if device_id == "node_1" else 1.0
+    hour_angle = (now.hour / 24.0) * 2 * math.pi
+    minute_angle = (now.minute / 60.0) * 2 * math.pi
+    temperature = 25.0 + 4.2 * math.sin(hour_angle - 1.0) + 0.5 * math.sin(minute_angle) + zone_offset * 0.6
+    humidity = 66.0 - 8.5 * math.sin(hour_angle - 1.0) - zone_offset * 1.7
+    soil_moisture = 43.0 + 6.2 * math.cos(hour_angle + zone_offset * 0.4) - 0.9 * math.sin(minute_angle)
+    ph_level = 6.3 + zone_offset * 0.1
+    return {
+        "temperature": round(temperature, 2),
+        "humidity": round(max(30.0, min(95.0, humidity)), 2),
+        "soil_moisture": round(max(12.0, min(90.0, soil_moisture)), 2),
+        "ph_level": round(ph_level, 2),
+    }
+
+
+def _update_runtime_sensor_state(
+    *,
+    device_id: str,
+    temperature: float,
+    humidity: float,
+    soil_moisture: float,
+    ph_level: float,
+) -> None:
+    ensure_day_rollover()
+    ensure_device(device_id)
+    updated_at = now_iso()
+    device_state[device_id] = {
+        "Temperature": temperature,
+        "Humidity": humidity,
+        "SoilMoisture": soil_moisture,
+        "pHLevel": ph_level,
+        "updatedAt": updated_at,
+    }
+    sensor_history[device_id].append(
+        {
+            "time": datetime.now().strftime("%H:%M"),
+            "temperature": temperature,
+            "humidity": humidity,
+            "soil": soil_moisture,
+            "updatedAt": updated_at,
+        }
+    )
+
+
+async def _sensor_fetch_loop() -> None:
+    settings = get_settings()
+    zone_ids = irrigation_service.parse_zone_ids(settings.zone_ids)
+    while True:
+        try:
+            with SessionLocal() as session:
+                for zone_id in zone_ids:
+                    sample = _deterministic_live_sample(zone_id)
+                    _update_runtime_sensor_state(device_id=zone_id, **sample)
+                    sensor_service.persist_sensor_reading(
+                        session,
+                        farmer_id=settings.default_farmer_id,
+                        device_id=zone_id,
+                        temperature=sample["temperature"],
+                        humidity=sample["humidity"],
+                        soil_moisture=sample["soil_moisture"],
+                        ph_level=sample["ph_level"],
+                        water_flow_lpm=None,
+                    )
+            add_activity("Scheduled sensor fetch", f"Updated zones: {', '.join(zone_ids)}", "Scheduler")
+        except Exception:
+            logger.exception("Scheduled sensor fetch failed")
+
+        await asyncio.sleep(max(1, settings.sensor_fetch_interval_seconds))
+
+
+async def _irrigation_decision_loop() -> None:
+    settings = get_settings()
+    zone_ids = irrigation_service.parse_zone_ids(settings.zone_ids)
+    while True:
+        try:
+            with SessionLocal() as session:
+                results = irrigation_service.run_all_zones(
+                    session,
+                    farmer_id=settings.default_farmer_id,
+                    zone_ids=zone_ids,
+                )
+                for item in results:
+                    zone_id = str(item.get("zone_id", "node_1"))
+                    label = zone_to_label.get(zone_id, "Zone A")
+                    should_irrigate = bool(item.get("irrigate", False))
+                    reason = str(item.get("reason", "scheduled decision"))
+                    state = "ON" if should_irrigate else "OFF"
+                    if should_irrigate:
+                        irrigation_state["status"] = "ON"
+                        irrigation_state["activeZone"] = label
+                        led_command["state"] = "ON"
+                    elif irrigation_state["activeZone"] == label:
+                        irrigation_state["status"] = "OFF"
+                        led_command["state"] = "OFF"
+                    irrigation_state["lastChangedAt"] = now_iso()
+                    irrigation_service.persist_irrigation_command(
+                        session,
+                        farmer_id=settings.default_farmer_id,
+                        state=state,
+                        zone=zone_id,
+                        manual_override=False,
+                        source="scheduled-react-agent",
+                    )
+                    add_activity(
+                        "Scheduled irrigation decision",
+                        f"{zone_id}: irrigate={should_irrigate} reason={reason}",
+                        "AI",
+                    )
+        except Exception:
+            logger.exception("Scheduled irrigation decision loop failed")
+
+        await asyncio.sleep(max(1, settings.irrigation_decision_interval_seconds))
 
 
 class SensorPayload(BaseModel):
@@ -306,13 +456,7 @@ async def get_sensor_trends(
 
 @app.get("/dashboard/weather")
 async def get_weather() -> dict[str, Any]:
-    return {
-        "summary": "27C, light breeze",
-        "rainProbabilityPercent": 64,
-        "temperatureForecastC": {"min": 25, "max": 30},
-        "humidityPercent": 68,
-        "windKmph": 14,
-    }
+    return await weather_service.get_realtime_weather()
 
 
 @app.get("/dashboard/ai-insights")
@@ -376,7 +520,7 @@ async def set_irrigation(payload: IrrigationUpdatePayload) -> dict[str, Any]:
                 session,
                 farmer_id=settings.default_farmer_id,
                 state=irrigation_state["status"],
-                zone=irrigation_state["activeZone"],
+                zone=label_to_zone.get(irrigation_state["activeZone"], irrigation_state["activeZone"]),
                 manual_override=irrigation_state["manualOverride"],
                 source=payload.command_source,
             )

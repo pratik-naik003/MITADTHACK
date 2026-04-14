@@ -2,17 +2,36 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from config.settings import get_settings
-from db.session import get_db_session
+from db.session import SessionLocal, get_db_session
 from schemas.irrigation import IrrigationDecisionInput, IrrigationDecisionOutput
 from services import irrigation_service
 
 router = APIRouter(prefix="/ai/irrigation", tags=["AI Irrigation"])
+
+
+class RunAllZonesRequest(BaseModel):
+    zone_ids: list[str] | None = None
+    farmer_id: int = 1
+
+
+class SimulateHistoryRequest(BaseModel):
+    days: int = Field(default=10, ge=1, le=30)
+    step_minutes: int = Field(default=60, ge=15, le=240)
+    zone_ids: list[str] | None = None
+    farmer_id: int = 1
+
+
+class DemoStreamRequest(BaseModel):
+    zone_ids: list[str] | None = None
+    farmer_id: int = 1
 
 
 @router.get("/latest")
@@ -46,7 +65,6 @@ async def evaluate_irrigation(
     session: Session = Depends(get_db_session),
 ) -> IrrigationDecisionOutput:
     """Run an on-demand AI irrigation evaluation with provided inputs."""
-    settings = get_settings()
     return irrigation_service.run_ai_decision(
         session,
         farmer_id=payload.farmer_id,
@@ -56,3 +74,78 @@ async def evaluate_irrigation(
         soil_moisture=payload.soil_moisture,
         target_threshold=payload.target_threshold,
     )
+
+
+@router.post("/run/{zone_id}")
+async def run_for_zone(
+    zone_id: str,
+    farmer_id: int = Query(default=1),
+    session: Session = Depends(get_db_session),
+) -> dict[str, Any]:
+    return {"result": irrigation_service.run_zone(session, farmer_id=farmer_id, zone_id=zone_id)}
+
+
+@router.post("/run-all")
+async def run_for_all_zones(
+    payload: RunAllZonesRequest,
+    session: Session = Depends(get_db_session),
+) -> dict[str, Any]:
+    zones = payload.zone_ids or irrigation_service.parse_zone_ids()
+    results = irrigation_service.run_all_zones(
+        session,
+        farmer_id=payload.farmer_id,
+        zone_ids=zones,
+    )
+    return {"count": len(results), "results": results}
+
+
+@router.post("/simulate-history")
+async def simulate_history(
+    payload: SimulateHistoryRequest,
+    session: Session = Depends(get_db_session),
+) -> dict[str, Any]:
+    zones = payload.zone_ids or irrigation_service.parse_zone_ids()
+    return irrigation_service.simulate_historical_sensor_data(
+        session,
+        farmer_id=payload.farmer_id,
+        zone_ids=zones,
+        days=payload.days,
+        step_minutes=payload.step_minutes,
+    )
+
+
+@router.get("/config")
+async def get_agent_config() -> dict[str, Any]:
+    return irrigation_service.get_agent_config()
+
+
+@router.post("/demo/stream")
+async def stream_demo(payload: DemoStreamRequest) -> StreamingResponse:
+    zones = payload.zone_ids or irrigation_service.parse_zone_ids()
+
+    def _encode(event_type: str, data: dict[str, Any]) -> bytes:
+        return (json.dumps({"type": event_type, "data": data}, default=str) + "\n").encode("utf-8")
+
+    def event_stream():
+        yield _encode("start", {"zones": zones, "farmer_id": payload.farmer_id})
+        with SessionLocal() as session:
+            tick = irrigation_service.inject_demo_sensor_tick(
+                session,
+                farmer_id=payload.farmer_id,
+                zone_ids=zones,
+            )
+            yield _encode("demo_sensor_tick", tick)
+            for zone_id in zones:
+                yield _encode("zone_start", {"zone_id": zone_id})
+                traced = irrigation_service.run_zone_with_trace(
+                    session,
+                    farmer_id=payload.farmer_id,
+                    zone_id=zone_id,
+                )
+                for item in traced["trace"]:
+                    yield _encode("trace", {"zone_id": zone_id, **item})
+                yield _encode("zone_result", traced["result"])
+                yield _encode("zone_summary", {"zone_id": zone_id, "summary": traced["summary"]})
+        yield _encode("complete", {"status": "ok"})
+
+    return StreamingResponse(event_stream(), media_type="application/x-ndjson")

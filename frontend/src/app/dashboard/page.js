@@ -229,6 +229,7 @@ export default function DashboardPage() {
             title="Farm Dashboard"
             weatherSummary={weather.summary}
             rainChance={weather.rainProbabilityPercent}
+            location={weather.location}
           />
 
           {errorText ? (

@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Leaf,
   MessageSquareText,
+  Radar,
   Settings,
   Sprout,
   Tractor,
@@ -16,6 +17,7 @@ import {
 const navItems = [
   { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
   { label: 'Smart Irrigation', icon: Droplets, href: '/smart-irrigation' },
+  { label: 'Irrigation Agent Lab', icon: Radar, href: '/irrigation-agent' },
   { label: 'Crop Advisor', icon: Sprout, href: '/crop-advisor' },
   { label: 'Pest & Disease Detection', icon: Bug, href: '/pest-disease-detection' },
   { label: 'Fertilizer Recommendation', icon: Leaf, href: '/fertilizer-recommendation' },
@@ -41,6 +43,7 @@ export default function FarmSidebar() {
             (href === '/dashboard' && pathname === '/dashboard') ||
             (href === '/crop-advisor' && pathname === '/crop-advisor') ||
             (href === '/smart-irrigation' && pathname === '/smart-irrigation') ||
+            (href === '/irrigation-agent' && pathname === '/irrigation-agent') ||
             (href === '/pest-disease-detection' && pathname === '/pest-disease-detection') ||
             (href === '/fertilizer-recommendation' && pathname === '/fertilizer-recommendation') ||
             (href === '/resources' && pathname === '/resources') ||

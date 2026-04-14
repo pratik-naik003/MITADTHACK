@@ -31,9 +31,17 @@ class Settings(BaseModel):
     irrigation_target_threshold_default: float = 45.0
     soil_conversion_factor: float = 1.8
     irrigation_flow_rate: float = 10.0
+    sensor_fetch_interval_seconds: int = 60
+    irrigation_decision_interval_seconds: int = 180
+    rainfall_skip_threshold_mm: float = 3.0
+    min_irrigation_interval_minutes: int = 120
+    zone_ids: str = "node_1,node_2"
 
     default_farmer_id: int = 1
     default_farmer_name: str = "Default Farmer"
+
+    openweather_api_key: str = ""
+    openweather_city: str = "Pune"
 
     @property
     def resolved_supabase_url(self) -> str:
@@ -58,7 +66,16 @@ def get_settings() -> Settings:
         ),
         "soil_conversion_factor": float(os.getenv("SOIL_CONVERSION_FACTOR", "1.8")),
         "irrigation_flow_rate": float(os.getenv("IRRIGATION_FLOW_RATE", "10.0")),
+        "sensor_fetch_interval_seconds": int(os.getenv("SENSOR_FETCH_INTERVAL_SECONDS", "60")),
+        "irrigation_decision_interval_seconds": int(
+            os.getenv("IRRIGATION_DECISION_INTERVAL_SECONDS", "180")
+        ),
+        "rainfall_skip_threshold_mm": float(os.getenv("RAINFALL_SKIP_THRESHOLD_MM", "3.0")),
+        "min_irrigation_interval_minutes": int(os.getenv("MIN_IRRIGATION_INTERVAL_MINUTES", "120")),
+        "zone_ids": os.getenv("ZONE_IDS", "node_1,node_2"),
         "default_farmer_id": int(os.getenv("DEFAULT_FARMER_ID", "1")),
         "default_farmer_name": os.getenv("DEFAULT_FARMER_NAME", "Default Farmer"),
+        "openweather_api_key": os.getenv("OPENWEATHER_API_KEY", ""),
+        "openweather_city": os.getenv("OPENWEATHER_CITY", "Pune"),
     }
     return Settings(**data)
