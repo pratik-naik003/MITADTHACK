@@ -364,6 +364,10 @@ async def _irrigation_decision_loop() -> None:
     zone_ids = irrigation_service.parse_zone_ids(settings.zone_ids)
     while True:
         try:
+            if irrigation_state.get("manualOverride"):
+                await asyncio.sleep(max(1, settings.irrigation_decision_interval_seconds))
+                continue
+
             with SessionLocal() as session:
                 results = irrigation_service.run_all_zones(
                     session,
@@ -380,7 +384,7 @@ async def _irrigation_decision_loop() -> None:
                         IrrigationUpdatePayload(
                             state=state,
                             zone=label,
-                            manual_override=False,
+                            manual_override=None,
                             command_source="scheduled-react-agent",
                         ),
                         farmer_id=settings.default_farmer_id,
