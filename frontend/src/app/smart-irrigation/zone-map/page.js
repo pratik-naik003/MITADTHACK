@@ -52,6 +52,39 @@ export default function SmartIrrigationZoneMapPage() {
     };
   }, [sensorSnapshot, liveOverview]);
 
+  const zoneDetails = useMemo(() => {
+    const defaultTemp = Number(liveOverview?.temperatureC) || 27.0;
+    const defaultHumidity = Number(liveOverview?.humidityPercent) || 70.0;
+
+    const node1Temp = Number(sensorSnapshot?.node_1?.Temperature);
+    const node1Humidity = Number(sensorSnapshot?.node_1?.Humidity);
+    const node2Temp = Number(sensorSnapshot?.node_2?.Temperature);
+    const node2Humidity = Number(sensorSnapshot?.node_2?.Humidity);
+
+    return [
+      {
+        zone: 'Zone A',
+        node: 'node_1',
+        moisture: zoneMoisture.zoneA,
+        state: liveIrrigation?.zoneStates?.['Zone A'] || 'OFF',
+        temperature: Number.isFinite(node1Temp) ? node1Temp : defaultTemp,
+        humidity: Number.isFinite(node1Humidity) ? node1Humidity : defaultHumidity,
+        soilType: 'Black Soil',
+        crop: 'Bajra',
+      },
+      {
+        zone: 'Zone B',
+        node: 'node_2',
+        moisture: zoneMoisture.zoneB,
+        state: liveIrrigation?.zoneStates?.['Zone B'] || 'OFF',
+        temperature: Number.isFinite(node2Temp) ? node2Temp : defaultTemp,
+        humidity: Number.isFinite(node2Humidity) ? node2Humidity : defaultHumidity,
+        soilType: 'Black Soil',
+        crop: 'Wheat',
+      },
+    ];
+  }, [liveOverview, liveIrrigation, sensorSnapshot, zoneMoisture]);
+
   return (
     <main className="relative h-screen w-full overflow-hidden bg-[#dbe9d3]">
       <FieldZone3DMap
@@ -75,20 +108,7 @@ export default function SmartIrrigationZoneMapPage() {
       </div>
 
       <div className="pointer-events-none absolute bottom-4 left-4 right-4 grid gap-3 sm:grid-cols-2">
-        {[
-          {
-            zone: 'Zone A',
-            node: 'node_1',
-            moisture: zoneMoisture.zoneA,
-            state: liveIrrigation?.zoneStates?.['Zone A'] || 'OFF',
-          },
-          {
-            zone: 'Zone B',
-            node: 'node_2',
-            moisture: zoneMoisture.zoneB,
-            state: liveIrrigation?.zoneStates?.['Zone B'] || 'OFF',
-          },
-        ].map((entry) => (
+        {zoneDetails.map((entry) => (
           <div
             key={entry.zone}
             className="pointer-events-auto flex items-center justify-between rounded-xl border border-emerald-200/85 bg-white/88 px-4 py-3 text-sm shadow-sm backdrop-blur"
@@ -96,10 +116,14 @@ export default function SmartIrrigationZoneMapPage() {
             <div>
               <p className="font-semibold text-emerald-950">{entry.zone}</p>
               <p className="text-xs text-emerald-700">Sensor: {entry.node}</p>
+              <p className="text-xs text-emerald-700">Soil: {entry.soilType}</p>
+              <p className="text-xs text-emerald-700">Crop: {entry.crop}</p>
             </div>
             <div className="text-right">
               <p className="font-semibold text-emerald-950">{entry.moisture}% moisture</p>
               <p className="text-xs text-emerald-700">State: {entry.state}</p>
+              <p className="text-xs text-emerald-700">Temp: {entry.temperature.toFixed(1)}C</p>
+              <p className="text-xs text-emerald-700">Humidity: {entry.humidity.toFixed(1)}%</p>
             </div>
           </div>
         ))}
