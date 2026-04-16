@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react';
 import FarmSidebar from '@/components/FarmSidebar';
 import FarmTopHeader from '@/components/FarmTopHeader';
-import { fetchFromBackend, getApiBaseUrl } from '@/lib/backend';
+import { fetchFromBackend } from '@/lib/backend';
 
 const IrrigationAnalyticsCharts = dynamic(() => import('./IrrigationAnalyticsCharts'), {
   ssr: false,
@@ -135,14 +136,14 @@ export default function SmartIrrigationPage() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [ov, ir, hist] = await Promise.all([
+        const [overviewData, irrigationData, historyData] = await Promise.all([
           fetchFromBackend('/dashboard/overview'),
           fetchFromBackend('/dashboard/irrigation'),
-          fetchFromBackend('/ai/irrigation/history?limit=5')
+          fetchFromBackend('/ai/irrigation/history?limit=5'),
         ]);
-        setLiveOverview(ov);
-        setLiveIrrigation(ir);
-        setLiveHistory(hist.decisions || []);
+        setLiveOverview(overviewData);
+        setLiveIrrigation(irrigationData);
+        setLiveHistory(historyData.decisions || []);
       } catch (e) {
         console.error('Failed to load live irrigation data', e);
       }
@@ -237,6 +238,30 @@ export default function SmartIrrigationPage() {
                 <p className="mt-2 text-sm text-emerald-700">{detail}</p>
               </article>
             ))}
+          </section>
+
+          <section className="rounded-3xl border border-emerald-200/70 bg-white/90 p-5 shadow-sm">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-semibold">3D Zone Map</h3>
+                <p className="text-sm text-emerald-700">Open the dedicated full-page 3D map for better interaction</p>
+              </div>
+              <span className="rounded-lg bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">
+                2 zones · 2 nodes
+              </span>
+            </div>
+
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+              <p className="text-sm text-emerald-800">
+                The interactive map is now hosted on a dedicated route to avoid constrained layout issues.
+              </p>
+              <Link
+                href="/smart-irrigation/zone-map"
+                className="mt-4 inline-flex rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800"
+              >
+                Open 3D Map Page
+              </Link>
+            </div>
           </section>
 
           <section className="rounded-3xl border border-emerald-200/70 bg-white/90 p-5 shadow-sm">
