@@ -53,6 +53,10 @@ const fallbackIrrigation = {
   status: 'OFF',
   activeZone: 'Zone B',
   manualOverride: false,
+  zoneStates: {
+    'Zone A': 'OFF',
+    'Zone B': 'OFF',
+  },
   recommendation: 'Continue low-flow irrigation for 20 minutes to maintain moisture balance.',
 };
 
@@ -134,11 +138,13 @@ export default function DashboardPage() {
       {
         label: 'Irrigation Status',
         value: irrigation.status === 'ON' ? 'Running' : 'Stopped',
-        detail: `${irrigation.activeZone} ${irrigation.manualOverride ? '(Manual)' : '(AI)'}`,
+        detail: `${['Zone A', 'Zone B']
+          .map((zone) => `${zone}: ${irrigation.zoneStates?.[zone] || 'OFF'}`)
+          .join(' | ')} ${irrigation.manualOverride ? '(Manual)' : '(AI)'}`,
         icon: Sprout,
       },
     ],
-    [overview.waterUsageTodayLiters, irrigation]
+    [overview.waterUsageTodayLiters, irrigation.status, irrigation.manualOverride, irrigation.zoneStates]
   );
 
   const secondaryCards = useMemo(
@@ -299,7 +305,6 @@ export default function DashboardPage() {
                 >
                   <option value="Zone A">Zone A</option>
                   <option value="Zone B">Zone B</option>
-                  <option value="Zone C">Zone C</option>
                 </select>
 
                 <div className="rounded-2xl bg-emerald-50 p-4">

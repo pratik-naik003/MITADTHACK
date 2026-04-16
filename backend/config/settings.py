@@ -32,7 +32,7 @@ class Settings(BaseModel):
     soil_conversion_factor: float = 1.8
     irrigation_flow_rate: float = 10.0
     sensor_fetch_interval_seconds: int = 60
-    irrigation_decision_interval_seconds: int = 180
+    irrigation_decision_interval_seconds: int = 20
     rainfall_skip_threshold_mm: float = 3.0
     min_irrigation_interval_minutes: int = 120
     zone_ids: str = "node_1,node_2"
@@ -75,7 +75,7 @@ def get_settings() -> Settings:
         "irrigation_flow_rate": float(os.getenv("IRRIGATION_FLOW_RATE", "10.0")),
         "sensor_fetch_interval_seconds": int(os.getenv("SENSOR_FETCH_INTERVAL_SECONDS", "60")),
         "irrigation_decision_interval_seconds": int(
-            os.getenv("IRRIGATION_DECISION_INTERVAL_SECONDS", "180")
+            os.getenv("IRRIGATION_DECISION_INTERVAL_SECONDS", "20")
         ),
         "rainfall_skip_threshold_mm": float(os.getenv("RAINFALL_SKIP_THRESHOLD_MM", "3.0")),
         "min_irrigation_interval_minutes": int(os.getenv("MIN_IRRIGATION_INTERVAL_MINUTES", "120")),

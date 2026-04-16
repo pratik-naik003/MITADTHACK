@@ -118,10 +118,12 @@ crop_lifecycle_data: dict[str, Any] = json.loads(crop_data_path.read_text(encodi
 irrigation_recommendations = {
     "Zone A": "Hold irrigation for 35 minutes. Soil level is currently above threshold.",
     "Zone B": "Continue low-flow irrigation for 20 minutes to maintain moisture balance.",
-    "Zone C": "Start irrigation in 10 minutes. Predicted moisture drop due to wind.",
 }
 zone_to_label = {"node_1": "Zone A", "node_2": "Zone B"}
 label_to_zone = {value: key for key, value in zone_to_label.items()}
+zone_irrigation_state: dict[str, str] = {
+    zone_id: "OFF" for zone_id in zone_to_label
+}
 
 device_state: dict[str, dict[str, Any]] = {
     "node_1": {
@@ -185,6 +187,103 @@ def ensure_device(device_id: str) -> None:
             "updatedAt": None,
         }
         sensor_history[device_id] = deque(maxlen=500)
+
+
+def _sync_runtime_irrigation_summary(preferred_zone_label: str | None = None) -> None:
+    active_zone = preferred_zone_label or irrigation_state["activeZone"]
+    if active_zone not in irrigation_recommendations:
+        active_zone = "Zone A"
+
+    on_zone_ids = [zone_id for zone_id, state in zone_irrigation_state.items() if state == "ON"]
+    on_zone_labels = [zone_to_label.get(zone_id, zone_id) for zone_id in on_zone_ids]
+
+    irrigation_state["status"] = "ON" if on_zone_labels else "OFF"
+    if on_zone_labels:
+        if active_zone in on_zone_labels:
+            irrigation_state["activeZone"] = active_zone
+        else:
+            irrigation_state["activeZone"] = on_zone_labels[0]
+    else:
+        irrigation_state["activeZone"] = active_zone
+
+    led_command["state"] = irrigation_state["status"]
+
+
+def _current_irrigation_payload() -> dict[str, Any]:
+    return {
+        **irrigation_state,
+        "zoneStates": {
+            zone_to_label.get(zone_id, zone_id): state
+            for zone_id, state in zone_irrigation_state.items()
+        },
+        "recommendation": irrigation_recommendations[irrigation_state["activeZone"]],
+    }
+
+
+def _apply_irrigation_update(
+    payload: "IrrigationUpdatePayload",
+    *,
+    farmer_id: int,
+    persist_command: bool = True,
+) -> dict[str, Any]:
+    if payload.state is not None:
+        state = payload.state.upper()
+        if state not in ("ON", "OFF"):
+            raise HTTPException(status_code=400, detail="state must be ON or OFF")
+    else:
+        state = None
+
+    if payload.zone is not None:
+        if payload.zone not in irrigation_recommendations:
+            raise HTTPException(status_code=400, detail="zone must be Zone A or Zone B")
+        irrigation_state["activeZone"] = payload.zone
+
+    if payload.manual_override is not None:
+        irrigation_state["manualOverride"] = payload.manual_override
+
+    target_zone_label = payload.zone or irrigation_state["activeZone"]
+    target_zone_id = label_to_zone.get(target_zone_label)
+    if state is not None:
+        if payload.zone is None:
+            for zone_id in zone_irrigation_state:
+                zone_irrigation_state[zone_id] = state
+        elif target_zone_id is not None:
+            zone_irrigation_state[target_zone_id] = state
+        else:
+            irrigation_state["status"] = state
+
+    _sync_runtime_irrigation_summary(preferred_zone_label=target_zone_label)
+    irrigation_state["lastChangedAt"] = now_iso()
+    add_activity(
+        "Irrigation state changed",
+        (
+            f"State={irrigation_state['status']} "
+            f"Zone={irrigation_state['activeZone']} "
+            f"Manual={irrigation_state['manualOverride']} "
+            f"Source={payload.command_source}"
+        ),
+        "Irrigation",
+    )
+
+    if persist_command:
+        persist_state = state if state is not None else irrigation_state["status"]
+        persist_zone = target_zone_id or label_to_zone.get(
+            irrigation_state["activeZone"], irrigation_state["activeZone"]
+        )
+        try:
+            with SessionLocal() as session:
+                irrigation_service.persist_irrigation_command(
+                    session,
+                    farmer_id=farmer_id,
+                    state=persist_state,
+                    zone=persist_zone,
+                    manual_override=irrigation_state["manualOverride"],
+                    source=payload.command_source,
+                )
+        except Exception:
+            logger.exception("Failed to persist irrigation command to DB")
+
+    return _current_irrigation_payload()
 
 
 def _deterministic_live_sample(device_id: str) -> dict[str, float]:
@@ -277,21 +376,14 @@ async def _irrigation_decision_loop() -> None:
                     should_irrigate = bool(item.get("irrigate", False))
                     reason = str(item.get("reason", "scheduled decision"))
                     state = "ON" if should_irrigate else "OFF"
-                    if should_irrigate:
-                        irrigation_state["status"] = "ON"
-                        irrigation_state["activeZone"] = label
-                        led_command["state"] = "ON"
-                    elif irrigation_state["activeZone"] == label:
-                        irrigation_state["status"] = "OFF"
-                        led_command["state"] = "OFF"
-                    irrigation_state["lastChangedAt"] = now_iso()
-                    irrigation_service.persist_irrigation_command(
-                        session,
+                    _apply_irrigation_update(
+                        IrrigationUpdatePayload(
+                            state=state,
+                            zone=label,
+                            manual_override=False,
+                            command_source="scheduled-react-agent",
+                        ),
                         farmer_id=settings.default_farmer_id,
-                        state=state,
-                        zone=zone_id,
-                        manual_override=False,
-                        source="scheduled-react-agent",
                     )
                     add_activity(
                         "Scheduled irrigation decision",
@@ -479,60 +571,13 @@ async def get_recent_activity(limit: int = Query(default=10, ge=1, le=50)) -> di
 
 @app.get("/dashboard/irrigation")
 async def get_irrigation() -> dict[str, Any]:
-    return {
-        **irrigation_state,
-        "recommendation": irrigation_recommendations[irrigation_state["activeZone"]],
-    }
+    return _current_irrigation_payload()
 
 
 @app.put("/dashboard/irrigation")
 async def set_irrigation(payload: IrrigationUpdatePayload) -> dict[str, Any]:
-    if payload.state is not None:
-        state = payload.state.upper()
-        if state not in ("ON", "OFF"):
-            raise HTTPException(status_code=400, detail="state must be ON or OFF")
-        irrigation_state["status"] = state
-        led_command["state"] = state
-
-    if payload.zone is not None:
-        if payload.zone not in irrigation_recommendations:
-            raise HTTPException(status_code=400, detail="zone must be Zone A, Zone B, or Zone C")
-        irrigation_state["activeZone"] = payload.zone
-
-    if payload.manual_override is not None:
-        irrigation_state["manualOverride"] = payload.manual_override
-
-    irrigation_state["lastChangedAt"] = now_iso()
-    add_activity(
-        "Irrigation state changed",
-        (
-            f"State={irrigation_state['status']} "
-            f"Zone={irrigation_state['activeZone']} "
-            f"Manual={irrigation_state['manualOverride']} "
-            f"Source={payload.command_source}"
-        ),
-        "Irrigation",
-    )
-
-    # --- Persist irrigation command to DB ---
     settings = get_settings()
-    try:
-        with SessionLocal() as session:
-            irrigation_service.persist_irrigation_command(
-                session,
-                farmer_id=settings.default_farmer_id,
-                state=irrigation_state["status"],
-                zone=label_to_zone.get(irrigation_state["activeZone"], irrigation_state["activeZone"]),
-                manual_override=irrigation_state["manualOverride"],
-                source=payload.command_source,
-            )
-    except Exception:
-        logger.exception("Failed to persist irrigation command to DB")
-
-    return {
-        **irrigation_state,
-        "recommendation": irrigation_recommendations[irrigation_state["activeZone"]],
-    }
+    return _apply_irrigation_update(payload, farmer_id=settings.default_farmer_id)
 
 
 # Backward-compatible hardware polling endpoints

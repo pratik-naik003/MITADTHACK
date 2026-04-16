@@ -32,7 +32,7 @@ const overviewCards = [
   { label: 'Last Irrigation Time', value: '05:45 PM', detail: 'Zone B completed cycle', icon: CalendarClock },
   {
     label: 'AI Irrigation Recommendation',
-    value: 'Irrigate Zone C',
+    value: 'Irrigate Zone B',
     detail: 'Start in 20 minutes for 18 minutes',
     icon: Lightbulb,
   },
@@ -56,15 +56,6 @@ const zones = [
     aiRecommendation: 'Irrigate',
     duration: '22 min',
     running: true,
-  },
-  {
-    id: 'zone-c',
-    name: 'Zone C',
-    cropType: 'Maize',
-    moisture: '39%',
-    aiRecommendation: 'Irrigate',
-    duration: '18 min',
-    running: false,
   },
 ];
 
@@ -97,8 +88,6 @@ const activityLog = [
   { time: '06:35 PM', zone: 'Zone B', action: 'Stopped irrigation', waterUsed: '420 L', trigger: 'AI' },
   { time: '05:45 PM', zone: 'Zone B', action: 'Started irrigation', waterUsed: '0 L', trigger: 'AI' },
   { time: '04:20 PM', zone: 'Zone A', action: 'Scheduled for 08:00 PM', waterUsed: '0 L', trigger: 'Manual' },
-  { time: '03:10 PM', zone: 'Zone C', action: 'Started irrigation', waterUsed: '0 L', trigger: 'Manual' },
-  { time: '03:35 PM', zone: 'Zone C', action: 'Stopped irrigation', waterUsed: '310 L', trigger: 'Manual' },
 ];
 
 const filterOptions = [
