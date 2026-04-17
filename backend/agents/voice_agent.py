@@ -3,18 +3,26 @@ from __future__ import annotations
 import asyncio
 import os
 from pathlib import Path
+from typing import Literal
 
+import httpx
 from dotenv import load_dotenv
 from livekit.agents import Agent, WorkerOptions, cli
+from livekit.agents.llm.tool_context import ToolError, function_tool
 from livekit.agents.voice import AgentSession
 from livekit.plugins import openai, sarvam, silero
+
+from config.settings import get_settings
+from db.session import SessionLocal
+from services import sensor_service
 
 ENV_PATH = Path(__file__).resolve().parents[1] / ".env"
 load_dotenv(ENV_PATH)
 
 VOICE_AGENT_NAME = os.getenv("VOICE_AGENT_NAME", "farm-voice-agent")
 SARVAM_API_KEY = os.getenv("SARVAM_API_KEY", "")
-VOICE_LANGUAGE_CODE = os.getenv("VOICE_LANGUAGE_CODE", "en-IN")
+VOICE_LANGUAGE_CODE = os.getenv("VOICE_LANGUAGE_CODE", "mr-IN")
+BACKEND_API_BASE = os.getenv("BACKEND_API_BASE", "http://127.0.0.1:8000").strip().rstrip("/")
 
 
 async def _sarvam_run_with_mp3_output(self, output_emitter) -> None:
@@ -94,6 +102,14 @@ class FarmVoiceAgent(Agent):
             "You are a calm, practical farm voice assistant for an agritech platform. "
             "Help with irrigation timing, crop health, fertilizer usage, pests, diseases, and "
             "general field operations. Keep responses short, actionable, and safe. "
+            "Respond in Marathi by default in simple farmer-friendly language. "
+            "If the user explicitly asks for another language, you may switch. "
+            "When the farmer asks to start/stop motor or pump, always call the motor_control tool. "
+            "Use action='ON' for start/chalu/on and action='OFF' for stop/band/off. "
+            "When the farmer asks for plant disease detection from camera, call request_disease_detection_capture tool first, "
+            "then ask the farmer to take a clear leaf photo. "
+            "When the farmer asks for live/realtime sensor readings (moisture/temperature/humidity/pH), call get_realtime_sensor_data tool. "
+            "If motor direction is unclear, ask one short clarification question. "
             "If you are unsure, say what to inspect next instead of guessing. "
             "Avoid medical, legal, or financial advice unrelated to farming."
         )
@@ -114,6 +130,82 @@ class FarmVoiceAgent(Agent):
                 target_language_code=VOICE_LANGUAGE_CODE,
                 speaker="priya",
             ),
+        )
+
+    @function_tool()
+    async def motor_control(self, action: Literal["ON", "OFF", "on", "off", "start", "stop"]) -> str:
+        """Turn farm motor/pump ON or OFF.
+
+        Args:
+            action: Requested motor action. Use ON to start and OFF to stop.
+        """
+        normalized_map = {
+            "on": "ON",
+            "start": "ON",
+            "off": "OFF",
+            "stop": "OFF",
+        }
+        normalized_action = normalized_map.get(str(action).strip().lower(), str(action).strip().upper())
+        if normalized_action not in ("ON", "OFF"):
+            raise ToolError("Invalid action. Use ON to start the motor or OFF to stop it.")
+
+        url = f"{BACKEND_API_BASE}/led-command"
+        payload = {"state": normalized_action}
+
+        try:
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                response = await client.put(url, json=payload)
+        except Exception as exc:
+            raise ToolError(f"Motor control service unreachable: {exc}") from exc
+
+        if response.status_code >= 400:
+            detail = response.text.strip() or f"HTTP {response.status_code}"
+            raise ToolError(f"Motor command failed: {detail}")
+
+        data = response.json() if response.content else {}
+        final_state = str(data.get("status", normalized_action)).upper()
+        return f"Motor command successful. Current state is {final_state}."
+
+    @function_tool()
+    async def request_disease_detection_capture(self) -> str:
+        """Request the app to open camera capture for plant disease detection."""
+        # Frontend listens to this stable marker from assistant transcript and opens the camera flow.
+        return "DISEASE_CAPTURE_REQUESTED. Please capture a clear close-up photo of the affected leaf now."
+
+    @function_tool()
+    async def get_realtime_sensor_data(self, device_id: str = "node_1") -> str:
+        """Fetch latest sensor values from database for a farm node.
+
+        Args:
+            device_id: Sensor node id like node_1 or node_2.
+        """
+        settings = get_settings()
+        clean_device = (device_id or "node_1").strip()
+        try:
+            with SessionLocal() as session:
+                rows = sensor_service.get_latest_readings(
+                    session,
+                    farmer_id=settings.default_farmer_id,
+                    device_id=clean_device,
+                    limit=1,
+                )
+        except Exception as exc:
+            raise ToolError(f"Sensor data fetch failed: {exc}") from exc
+
+        if not rows:
+            return f"{clean_device} साठी डेटाबेसमध्ये अद्ययावत सेन्सर रीडिंग उपलब्ध नाही."
+
+        latest = rows[0]
+        moisture = latest.get("soil_moisture")
+        temperature = latest.get("temperature")
+        humidity = latest.get("humidity")
+        captured_at = latest.get("captured_at")
+        return (
+            f"{clean_device} चे नवीनतम सेन्सर रीडिंग: "
+            f"मॉइश्चर {moisture}%, "
+            f"तापमान {temperature}°C, "
+            f"आर्द्रता {humidity}%, "
+            f"वेळ {captured_at}."
         )
 
 
@@ -147,9 +239,8 @@ async def entrypoint(ctx) -> None:
     user_name = getattr(participant, "name", None) or "farmer"
     await session.say(
         (
-            f"Hello {user_name}. I am your farm assistant. "
-            "I will start us off with a quick introduction, and then it will be your turn. "
-            "You can ask me about irrigation, crop health, fertilizer, pests, or diseases."
+            f"नमस्कार {user_name}. मी तुमचा शेतकरी व्हॉइस असिस्टंट आहे. "
+            "तुम्ही मला सिंचन, पिकांचे आरोग्य, खत, कीड किंवा रोग याबद्दल विचारू शकता."
         ),
         allow_interruptions=False,
         add_to_chat_ctx=False,

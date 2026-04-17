@@ -140,6 +140,7 @@ sensor_history: dict[str, deque[dict[str, Any]]] = {
 }
 
 led_command = {"state": "OFF"}
+SOIL_MOISTURE_THRESHOLD_PERCENT = 20.0
 
 irrigation_state = {
     "status": "OFF",
@@ -218,6 +219,32 @@ def _current_irrigation_payload() -> dict[str, Any]:
         },
         "recommendation": irrigation_recommendations[irrigation_state["activeZone"]],
     }
+
+
+def _apply_soil_threshold_control(*, farmer_id: int, command_source: str = "soil-threshold-auto") -> None:
+    """Simple fallback motor control based on soil moisture threshold."""
+    if irrigation_state.get("manualOverride"):
+        return
+
+    moistures = [
+        float(state["SoilMoisture"])
+        for state in device_state.values()
+        if state.get("SoilMoisture") is not None
+    ]
+    if not moistures:
+        return
+
+    desired_state = "ON" if any(value < SOIL_MOISTURE_THRESHOLD_PERCENT for value in moistures) else "OFF"
+    if irrigation_state.get("status") == desired_state:
+        return
+
+    _apply_irrigation_update(
+        IrrigationUpdatePayload(
+            state=desired_state,
+            command_source=command_source,
+        ),
+        farmer_id=farmer_id,
+    )
 
 
 def _apply_irrigation_update(
@@ -352,6 +379,10 @@ async def _sensor_fetch_loop() -> None:
                         ph_level=sample["ph_level"],
                         water_flow_lpm=None,
                     )
+            _apply_soil_threshold_control(
+                farmer_id=settings.default_farmer_id,
+                command_source="scheduled-soil-threshold",
+            )
             add_activity("Scheduled sensor fetch", f"Updated zones: {', '.join(zone_ids)}", "Scheduler")
         except Exception:
             logger.exception("Scheduled sensor fetch failed")
@@ -428,6 +459,7 @@ async def receive_data(payload: SensorPayload, request: Request) -> dict[str, An
             detail="missing temperature, humidity, or soil_moisture",
         )
 
+    settings = get_settings()
     ensure_day_rollover()
     ensure_device(payload.device)
 
@@ -460,8 +492,12 @@ async def receive_data(payload: SensorPayload, request: Request) -> dict[str, An
         "Sensor",
     )
 
+    _apply_soil_threshold_control(
+        farmer_id=settings.default_farmer_id,
+        command_source="live-soil-threshold",
+    )
+
     # --- DB persistence + AI decision (non-blocking to hardware response) ---
-    settings = get_settings()
     try:
         with SessionLocal() as session:
             sensor_service.persist_sensor_reading(

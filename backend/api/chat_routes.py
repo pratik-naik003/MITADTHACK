@@ -39,6 +39,49 @@ class ChatRequest(BaseModel):
     context: dict[str, Any] | None = None
 
 
+def _extract_motor_action(message: str) -> str | None:
+    """Return ON/OFF when user explicitly asks motor/pump control."""
+    text = message.lower().strip()
+    text = re.sub(r"\s+", " ", text)
+
+    on_patterns = [
+        r"\bmotor on\b",
+        r"\bpump on\b",
+        r"\bturn (the )?(motor|pump) on\b",
+        r"\bswitch (the )?(motor|pump) on\b",
+        r"\bstart (the )?(motor|pump)\b",
+    ]
+    off_patterns = [
+        r"\bmotor off\b",
+        r"\bpump off\b",
+        r"\bturn (the )?(motor|pump) off\b",
+        r"\bswitch (the )?(motor|pump) off\b",
+        r"\bstop (the )?(motor|pump)\b",
+    ]
+
+    if any(re.search(pattern, text) for pattern in on_patterns):
+        return "ON"
+    if any(re.search(pattern, text) for pattern in off_patterns):
+        return "OFF"
+    return None
+
+
+async def _execute_motor_tool(action: str) -> dict[str, Any]:
+    """Execute motor ON/OFF by reusing the same backend irrigation path."""
+    # Import lazily to avoid circular import at app startup.
+    try:
+        import main as app_main
+    except ModuleNotFoundError:
+        from backend import main as app_main  # type: ignore
+
+    result = await app_main.set_led({"state": action})
+    return {
+        "ok": True,
+        "state": result.get("status"),
+        "result": result,
+    }
+
+
 def _build_context_prompt(context: dict[str, Any] | None) -> str:
     """Build context string from farm data."""
     if not context:
@@ -122,6 +165,27 @@ async def chat(req: ChatRequest) -> dict[str, Any]:
     """Process a farm chat message using Cerebras LLM."""
     context = req.context
     context_text = _build_context_prompt(context)
+
+    # Tool-like action: direct motor control from chat message.
+    motor_action = _extract_motor_action(req.message)
+    if motor_action is not None:
+        try:
+            tool_result = await _execute_motor_tool(motor_action)
+            state = tool_result.get("state") or motor_action
+            return {
+                "reply": f"Done. Motor is now {state}.",
+                "source": "tool",
+                "actionTaken": True,
+                "motorState": state,
+            }
+        except Exception:
+            logger.exception("Motor tool execution failed")
+            return {
+                "reply": "I could not change motor state right now. Please try again.",
+                "source": "tool_error",
+                "actionTaken": False,
+                "motorState": None,
+            }
 
     # Try LLM
     settings = get_settings()

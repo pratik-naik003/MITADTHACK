@@ -16,6 +16,9 @@ const PHASES = {
 };
 
 const INTRO_MIC_DELAY_MS = 7000;
+const DISEASE_INTENT_REGEX =
+  /\b(detect|check|scan|identify|analyze)\b.*\b(disease|infection|pest|leaf|plant)\b|\b(disease|infection|pest)\b.*\b(detect|check|scan|identify|analyze)\b/i;
+const DISEASE_CAPTURE_MARKER = 'DISEASE_CAPTURE_REQUESTED';
 
 function upsertTranscript(previous, nextEntry) {
   const existingIndex = previous.findIndex((entry) => entry.id === nextEntry.id);
@@ -43,6 +46,7 @@ export function useFarmVoiceAssistant() {
   const [isMuted, setIsMuted] = useState(false);
   const [agentConnected, setAgentConnected] = useState(false);
   const [introActive, setIntroActive] = useState(false);
+  const [pendingDiseaseCapture, setPendingDiseaseCapture] = useState(false);
 
   const roomRef = useRef(null);
   const localWasSpeakingRef = useRef(false);
@@ -51,6 +55,7 @@ export function useFarmVoiceAssistant() {
   const isMutedRef = useRef(false);
   const introActiveRef = useRef(false);
   const introTimerRef = useRef(null);
+  const diseaseCapturePendingRef = useRef(false);
 
   const disconnectRoom = async (targetRoom = roomRef.current) => {
     if (!targetRoom) {
@@ -96,6 +101,7 @@ export function useFarmVoiceAssistant() {
     setAgentConnected(false);
     setIsMuted(false);
     setIntroActive(true);
+    setPendingDiseaseCapture(false);
     setPhase(PHASES.connecting);
     awaitingAgentRef.current = false;
     localWasSpeakingRef.current = false;
@@ -195,6 +201,26 @@ export function useFarmVoiceAssistant() {
                     : Date.now(),
               })
             );
+
+            if (
+              isUser &&
+              segment.final &&
+              !diseaseCapturePendingRef.current &&
+              DISEASE_INTENT_REGEX.test(text)
+            ) {
+              diseaseCapturePendingRef.current = true;
+              setPendingDiseaseCapture(true);
+            }
+
+            if (
+              !isUser &&
+              segment.final &&
+              !diseaseCapturePendingRef.current &&
+              text.includes(DISEASE_CAPTURE_MARKER)
+            ) {
+              diseaseCapturePendingRef.current = true;
+              setPendingDiseaseCapture(true);
+            }
           });
         });
 
@@ -278,6 +304,8 @@ export function useFarmVoiceAssistant() {
     setIntroActive(false);
     setTranscript([]);
     setError('');
+    setPendingDiseaseCapture(false);
+    diseaseCapturePendingRef.current = false;
 
     if (introTimerRef.current) {
       clearTimeout(introTimerRef.current);
@@ -304,6 +332,11 @@ export function useFarmVoiceAssistant() {
     }
   }, [isMuted, phase]);
 
+  const markDiseaseCaptureHandled = () => {
+    diseaseCapturePendingRef.current = false;
+    setPendingDiseaseCapture(false);
+  };
+
   return {
     room,
     participantName,
@@ -311,6 +344,8 @@ export function useFarmVoiceAssistant() {
     phase,
     error,
     transcript,
+    pendingDiseaseCapture,
+    markDiseaseCaptureHandled,
     isMuted,
     introActive,
     isConnected: connectionState === ConnectionState.Connected,
