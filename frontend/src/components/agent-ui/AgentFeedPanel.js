@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable react-hooks/set-state-in-effect */
 
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { Loader2, Zap, CheckCircle2, Droplets, Thermometer, Wind, CloudRain, Clock, Gauge } from 'lucide-react';
