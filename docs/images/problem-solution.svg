@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 400" width="1120" height="400" role="img" aria-label="Problem versus Solution comparison: Traditional farming challenges replaced by AgriSense AI and IoT solutions">
+  <defs>
+    <linearGradient id="canvasBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d0b" />
+      <stop offset="50%" stop-color="#08150e" />
+      <stop offset="100%" stop-color="#06140c" />
+    </linearGradient>
+
+    <radialGradient id="leftGlow" cx="22%" cy="55%" r="42%">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="rightGlow" cx="78%" cy="55%" r="42%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="outerBorder" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f87171" stop-opacity="0.28" />
+      <stop offset="50%" stop-color="#64748b" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.38" />
+    </linearGradient>
+
+    <linearGradient id="probCardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#180e10" />
+      <stop offset="100%" stop-color="#120b0c" />
+    </linearGradient>
+
+    <linearGradient id="solCardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b2316" />
+      <stop offset="100%" stop-color="#081a10" />
+    </linearGradient>
+
+    <linearGradient id="arrowLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f87171" stop-opacity="0.50" />
+      <stop offset="50%" stop-color="#e5b84b" stop-opacity="0.70" />
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.85" />
+    </linearGradient>
+
+    <pattern id="subtleDots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="14" cy="14" r="0.9" fill="#a7f3d0" fill-opacity="0.06" />
+    </pattern>
+
+    <clipPath id="frameClip">
+      <rect x="1" y="1" width="1118" height="398" rx="18" ry="18" />
+    </clipPath>
+  </defs>
+
+  <!-- Canvas background -->
+  <g clip-path="url(#frameClip)">
+    <rect width="1120" height="400" fill="url(#canvasBg)" />
+    <rect width="1120" height="400" fill="url(#subtleDots)" />
+    <rect width="1120" height="400" fill="url(#leftGlow)" />
+    <rect width="1120" height="400" fill="url(#rightGlow)" />
+  </g>
+  <rect x="1" y="1" width="1118" height="398" rx="18" ry="18" fill="none" stroke="url(#outerBorder)" stroke-width="1.2" />
+
+  <!-- Column Header: Problem (Left) -->
+  <g>
+    <rect x="34" y="26" width="468" height="34" rx="10" fill="#241114" stroke="#f87171" stroke-opacity="0.35" stroke-width="1" />
+    <text x="268" y="47.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.7" fill="#fca5a5">
+      <tspan fill="#f87171">&#9679;</tspan>&#160;&#160;TRADITIONAL &#183; THE PROBLEM
+    </text>
+  </g>
+
+  <!-- Header Center Connector -->
+  <g>
+    <line x1="516" y1="43" x2="604" y2="43" stroke="url(#arrowLine)" stroke-width="1.4" stroke-dasharray="4 4" />
+    <rect x="541" y="31" width="38" height="24" rx="12" fill="#131915" stroke="#e5b84b" stroke-opacity="0.45" stroke-width="1" />
+    <text x="560" y="47" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.8" fill="#f5d06f">
+      VS
+    </text>
+  </g>
+
+  <!-- Column Header: Solution (Right) -->
+  <g>
+    <rect x="618" y="26" width="468" height="34" rx="10" fill="#0b2718" stroke="#34d399" stroke-opacity="0.42" stroke-width="1" />
+    <text x="852" y="47.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.7" fill="#6ee7b7">
+      <tspan fill="#34d399">&#9679;</tspan>&#160;&#160;AGRISENSE &#183; AI + IOT SOLUTION
+    </text>
+  </g>
+
+  <!-- ==================== ROW 1: IRRIGATION ==================== -->
+  <!-- Problem Card 1 -->
+  <g>
+    <rect x="34" y="78" width="468" height="88" rx="14" fill="url(#probCardBg)" stroke="#f87171" stroke-opacity="0.24" stroke-width="1" />
+    <rect x="44" y="96" width="3.5" height="52" rx="1.75" fill="#f87171" fill-opacity="0.80" />
+    <!-- Icon box: crossed water drop -->
+    <rect x="60" y="98" width="48" height="48" rx="12" fill="#2c1317" stroke="#f87171" stroke-opacity="0.32" stroke-width="1" />
+    <path d="M84 110 C84 110 74 121.5 74 127.5 C74 133 78.5 137 84 137 C89.5 137 94 133 94 127.5 C94 121.5 84 110 84 110 Z" fill="none" stroke="#fca5a5" stroke-width="2" stroke-linejoin="round" />
+    <line x1="72" y1="135" x2="96" y2="111" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" />
+    <!-- Copy -->
+    <text x="124" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#fee2e2">
+      Blind, Fixed-Schedule Watering
+    </text>
+    <text x="124" y="139" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#c9a4a8">
+      Pumps ignore real-time soil moisture &amp; rain.
+    </text>
+  </g>
+
+  <!-- Row 1 Arrow -->
+  <g>
+    <line x1="506" y1="122" x2="610" y2="122" stroke="url(#arrowLine)" stroke-width="1.8" />
+    <polygon points="614,122 605,117 605,127" fill="#34d399" />
+    <circle cx="560" cy="122" r="15" fill="#0d2116" stroke="#34d399" stroke-opacity="0.55" stroke-width="1.2" />
+    <path d="M555 122 L565 122 M561 117.5 L565.5 122 L561 126.5" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- Solution Card 1 -->
+  <g>
+    <rect x="618" y="78" width="468" height="88" rx="14" fill="url(#solCardBg)" stroke="#34d399" stroke-opacity="0.30" stroke-width="1" />
+    <rect x="628" y="96" width="3.5" height="52" rx="1.75" fill="#34d399" fill-opacity="0.90" />
+    <!-- Icon box: smart water drop + check -->
+    <rect x="644" y="98" width="48" height="48" rx="12" fill="#0f3521" stroke="#34d399" stroke-opacity="0.40" stroke-width="1" />
+    <path d="M668 109 C668 109 658 120.5 658 126.8 C658 132.5 662.5 137 668 137 C673.5 137 678 132.5 678 126.8 C678 120.5 668 109 668 109 Z" fill="#34d399" fill-opacity="0.16" stroke="#6ee7b7" stroke-width="2" stroke-linejoin="round" />
+    <path d="M664 127.5 L666.8 130.3 L672.5 124.2" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Copy -->
+    <text x="708" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#ecfdf5">
+      ReAct Auto-Irrigation Engine
+    </text>
+    <text x="708" y="139" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#9bc9ae">
+      3s ESP8266 data + weather check + auto pump.
+    </text>
+  </g>
+
+  <!-- ==================== ROW 2: DISEASE & NPK ==================== -->
+  <!-- Problem Card 2 -->
+  <g>
+    <rect x="34" y="182" width="468" height="88" rx="14" fill="url(#probCardBg)" stroke="#f87171" stroke-opacity="0.24" stroke-width="1" />
+    <rect x="44" y="200" width="3.5" height="52" rx="1.75" fill="#fb923c" fill-opacity="0.80" />
+    <!-- Icon box: warning triangle -->
+    <rect x="60" y="202" width="48" height="48" rx="12" fill="#2c1317" stroke="#f87171" stroke-opacity="0.32" stroke-width="1" />
+    <path d="M84 214 L96.5 236 L71.5 236 Z" fill="none" stroke="#fca5a5" stroke-width="2" stroke-linejoin="round" />
+    <line x1="84" y1="222" x2="84" y2="229" stroke="#fb923c" stroke-width="2.1" stroke-linecap="round" />
+    <circle cx="84" cy="233" r="1.2" fill="#fb923c" />
+    <!-- Copy -->
+    <text x="124" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#fee2e2">
+      Late Disease &amp; Nutrient Detection
+    </text>
+    <text x="124" y="243" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#c9a4a8">
+      Leaf stress &amp; NPK deficits caught too late.
+    </text>
+  </g>
+
+  <!-- Row 2 Arrow -->
+  <g>
+    <line x1="506" y1="226" x2="610" y2="226" stroke="url(#arrowLine)" stroke-width="1.8" />
+    <polygon points="614,226 605,221 605,231" fill="#34d399" />
+    <circle cx="560" cy="226" r="15" fill="#0d2116" stroke="#34d399" stroke-opacity="0.55" stroke-width="1.2" />
+    <path d="M555 226 L565 226 M561 221.5 L565.5 226 L561 230.5" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- Solution Card 2 -->
+  <g>
+    <rect x="618" y="182" width="468" height="88" rx="14" fill="url(#solCardBg)" stroke="#34d399" stroke-opacity="0.30" stroke-width="1" />
+    <rect x="628" y="200" width="3.5" height="52" rx="1.75" fill="#34d399" fill-opacity="0.90" />
+    <!-- Icon box: scan brackets + leaf -->
+    <rect x="644" y="202" width="48" height="48" rx="12" fill="#0f3521" stroke="#34d399" stroke-opacity="0.40" stroke-width="1" />
+    <path d="M656 220 L656 214 L662 214 M674 214 L680 214 L680 220 M680 232 L680 238 L674 238 M662 238 L656 238 L656 232" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M663 231 C663 224 667 220 673 220 C673 226 669 231 663 231 Z" fill="#34d399" fill-opacity="0.28" stroke="#34d399" stroke-width="1.8" stroke-linejoin="round" />
+    <!-- Copy -->
+    <text x="708" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#ecfdf5">
+      Instant Leaf Vision &amp; NPK AI
+    </text>
+    <text x="708" y="243" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#9bc9ae">
+      Gemini 2.5 Flash leaf scan &amp; dosage plans.
+    </text>
+  </g>
+
+  <!-- ==================== ROW 3: USABILITY / VOICE ==================== -->
+  <!-- Problem Card 3 -->
+  <g>
+    <rect x="34" y="286" width="468" height="88" rx="14" fill="url(#probCardBg)" stroke="#f87171" stroke-opacity="0.24" stroke-width="1" />
+    <rect x="44" y="304" width="3.5" height="52" rx="1.75" fill="#f87171" fill-opacity="0.80" />
+    <!-- Icon box: desktop screen with X -->
+    <rect x="60" y="306" width="48" height="48" rx="12" fill="#2c1317" stroke="#f87171" stroke-opacity="0.32" stroke-width="1" />
+    <rect x="72" y="318" width="24" height="17" rx="2.5" fill="none" stroke="#fca5a5" stroke-width="2" />
+    <line x1="79" y1="340" x2="89" y2="340" stroke="#fca5a5" stroke-width="2" stroke-linecap="round" />
+    <line x1="84" y1="335" x2="84" y2="340" stroke="#fca5a5" stroke-width="2" />
+    <path d="M80.5 323 L87.5 330 M87.5 323 L80.5 330" stroke="#f87171" stroke-width="2" stroke-linecap="round" />
+    <!-- Copy -->
+    <text x="124" y="324" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#fee2e2">
+      Complex English-Only Dashboards
+    </text>
+    <text x="124" y="347" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#c9a4a8">
+      Hard to operate hands-free in the field.
+    </text>
+  </g>
+
+  <!-- Row 3 Arrow -->
+  <g>
+    <line x1="506" y1="330" x2="610" y2="330" stroke="url(#arrowLine)" stroke-width="1.8" />
+    <polygon points="614,330 605,325 605,335" fill="#34d399" />
+    <circle cx="560" cy="330" r="15" fill="#0d2116" stroke="#34d399" stroke-opacity="0.55" stroke-width="1.2" />
+    <path d="M555 330 L565 330 M561 325.5 L565.5 330 L561 334.5" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- Solution Card 3 -->
+  <g>
+    <rect x="618" y="286" width="468" height="88" rx="14" fill="url(#solCardBg)" stroke="#34d399" stroke-opacity="0.30" stroke-width="1" />
+    <rect x="628" y="304" width="3.5" height="52" rx="1.75" fill="#34d399" fill-opacity="0.90" />
+    <!-- Icon box: microphone + voice wave -->
+    <rect x="644" y="306" width="48" height="48" rx="12" fill="#0f3521" stroke="#34d399" stroke-opacity="0.40" stroke-width="1" />
+    <rect x="664" y="317" width="8" height="14" rx="4" fill="#34d399" fill-opacity="0.24" stroke="#6ee7b7" stroke-width="1.9" />
+    <path d="M660 327.5 C660 332 663.6 335.5 668 335.5 C672.4 335.5 676 332 676 327.5" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linecap="round" />
+    <line x1="668" y1="335.5" x2="668" y2="340" stroke="#6ee7b7" stroke-width="1.9" stroke-linecap="round" />
+    <line x1="664" y1="340" x2="672" y2="340" stroke="#6ee7b7" stroke-width="1.9" stroke-linecap="round" />
+    <!-- Copy -->
+    <text x="708" y="324" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#ecfdf5">
+      Marathi Voice-First Assistant
+    </text>
+    <text x="708" y="347" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#9bc9ae">
+      LiveKit + Sarvam AI controls pump hands-free.
+    </text>
+  </g>
+</svg>
