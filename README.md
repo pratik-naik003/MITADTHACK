@@ -56,7 +56,17 @@ Most farmers still water crops and check plant health by guesswork, which wastes
 ## High-Level Architecture
 
 ```mermaid
+---
+config:
+  flowchart:
+    diagramPadding: 56
+---
 flowchart LR
+    subgraph Field["Farm Hardware (ESP8266)"]
+        SENS["Temp, Humidity & Soil Sensors"]
+        PUMP["Relay & Water Pump"]
+    end
+
     subgraph Client["Web App (Next.js)"]
         UI["Dashboard, 3D Map & AI Tools"]
     end
@@ -68,30 +78,25 @@ flowchart LR
         DB[("Database")]
     end
 
-    subgraph Field["Farm Hardware (ESP8266)"]
-        SENS["Temp, Humidity & Soil Sensors"]
-        PUMP["Relay & Water Pump"]
+    subgraph External["External APIs"]
+        WX["Weather API"]
+        LLM["AI Models (Cerebras & Gemini)"]
+        LK["LiveKit Audio"]
     end
 
     subgraph Assistant["AI Assistant"]
         VA["Voice Service"]
     end
 
-    subgraph External["External APIs"]
-        LLM["AI Models (Cerebras & Gemini)"]
-        WX["Weather API"]
-        LK["LiveKit Audio"]
-    end
-
     SENS -->|"Sensor data (3s)"| API
-    API -->|"Pump ON/OFF (5s)"| PUMP
+    PUMP <-->|"Pump ON/OFF (5s)"| API
+    UI <-->|"Live data"| API
+    UI <-->|"Voice audio"| LK
     API <--> DB
     SCHED <--> DB
     API --> AI
     AI --> LLM
     API --> WX
-    UI <-->|"Live data"| API
-    UI <-->|"Voice audio"| LK
     LK <--> VA
     VA -->|"Pump control"| API
     VA -->|"Read sensors"| DB
