@@ -1,34 +1,30 @@
 <div align="center">
 
-<img src="docs/images/banner.svg" alt="AgriSense — AI-Based Smart Irrigation and Dynamic Water Optimization" width="100%" />
-
-<br />
 <br />
 
 <p>
-  <img src="https://img.shields.io/badge/WINNER-MIT--ADT_AI_Grand_Challenge_2026-D4AF37?style=for-the-badge&labelColor=1F1A08" alt="Winner MIT-ADT AI Grand Challenge 2026" />
-  <img src="https://img.shields.io/badge/Track-AI_for_Agriculture-16A34A?style=for-the-badge&labelColor=092213" alt="Track AI for Agriculture" />
-  <img src="https://img.shields.io/badge/Team-Linear_Depression-0F766E?style=for-the-badge&labelColor=08201E" alt="Team Linear Depression" />
+  <kbd>&nbsp;🏆 WINNER &nbsp;·&nbsp; MIT-ADT AI GRAND CHALLENGE 2026&nbsp;</kbd>
 </p>
 
+<h1>AgriSense</h1>
+
+<h3>AI-Based Smart Irrigation System (Dynamic Water Optimization)</h3>
+
 <p>
-  <em>IoT + AI platform for automated zone irrigation, crop intelligence, and voice-first AI assistant operations.</em>
+  <strong>Automated zone irrigation, crop health diagnosis, and hands-free AI assistant operations.</strong><br />
+  <sub>Track: <b>AI for Agriculture</b> &nbsp;·&nbsp; Team <b>Linear Depression</b> &nbsp;·&nbsp; MIT-ADT University, Pune &nbsp;·&nbsp; 17 April 2026</sub>
 </p>
+
+<br />
 
 <p>
   <img src="docs/images/prize-distribution.jpg" alt="Grand Finale Prize Distribution at MIT-ADT AI Grand Challenge 2026" width="55%" />&nbsp;&nbsp;<img src="docs/images/trophy-cheque.jpg" alt="Winner Trophy — MIT-ADT AI Grand Challenge 2026" width="41.2%" />
   <br />
-  <sub><b>Grand Finale Prize Distribution</b> (MIT-ADT University, Pune · 17 April 2026) &nbsp;·&nbsp; <b>Winner Trophy &amp; Award</b></sub>
+  <sub><b>Grand Finale Prize Distribution</b> &nbsp;·&nbsp; <b>Winner Trophy &amp; Award</b></sub>
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Next.js_16-111111?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
-  <img src="https://img.shields.io/badge/Python_3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
-  <img src="https://img.shields.io/badge/ESP8266-E7352C?style=flat-square&logo=espressif&logoColor=white" alt="ESP8266" />
-  <img src="https://img.shields.io/badge/Three.js-18181B?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js" />
-  <img src="https://img.shields.io/badge/Gemini_2.5_Flash-4285F4?style=flat-square&logo=googlegemini&logoColor=white" alt="Gemini 2.5 Flash" />
-  <img src="https://img.shields.io/badge/LiveKit_%2B_Sarvam_AI-16A34A?style=flat-square" alt="LiveKit + Sarvam AI" />
+  <sub><b>FastAPI</b> &nbsp;·&nbsp; <b>Next.js 16</b> &nbsp;·&nbsp; <b>Python 3.10+</b> &nbsp;·&nbsp; <b>ESP8266</b> &nbsp;·&nbsp; <b>Three.js</b> &nbsp;·&nbsp; <b>Gemini 2.5 Flash</b> &nbsp;·&nbsp; <b>LiveKit + Sarvam AI</b></sub>
 </p>
 
 <p>
@@ -147,7 +143,7 @@ MITADTHACK/
 │   ├── services/                  # Sensor, irrigation & weather services
 │   ├── streaming/                 # AG-UI SSE bridge
 │   └── main.py                    # FastAPI entrypoint & background loops
-├── docs/images/                   # README banner & hackathon photos
+├── docs/images/                   # Hackathon winning photos
 ├── esp/
 │   └── main.cpp                   # ESP8266 firmware
 └── frontend/
