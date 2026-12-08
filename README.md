@@ -57,50 +57,50 @@ Most farmers still water crops and check plant health by guesswork, which wastes
 
 ```mermaid
 flowchart LR
-    subgraph Field["IoT Field Node - ESP8266"]
-        SENS["DHT11 + Soil Moisture"]
-        PUMP["Relay + Water Pump"]
+    subgraph Client["Web App (Next.js)"]
+        UI["Dashboard, 3D Map & AI Tools"]
     end
 
-    subgraph Backend["FastAPI Backend :8000"]
-        API["REST API + SSE Stream"]
-        SCHED["Scheduler Loops - Sim + Auto Control"]
-        AI["AI Modules - ReAct, Chat, NPK, Vision"]
-        DB[("SQLite / PostgreSQL")]
+    subgraph Backend["Backend (FastAPI)"]
+        API["API Server"]
+        SCHED["Auto Scheduler"]
+        AI["AI Engine"]
+        DB[("Database")]
     end
 
-    subgraph Voice["Voice Worker"]
-        VA["LiveKit + Sarvam AI + Silero VAD"]
+    subgraph Field["Farm Hardware (ESP8266)"]
+        SENS["Temp, Humidity & Soil Sensors"]
+        PUMP["Relay & Water Pump"]
     end
 
-    subgraph External["Cloud Services"]
-        LLM["Cerebras Llama 3.3 70B & Gemini 2.5 Flash"]
-        WX["OpenWeatherMap"]
-        LK["LiveKit Cloud"]
+    subgraph Assistant["AI Assistant"]
+        VA["Voice Service"]
     end
 
-    subgraph Client["Next.js 16 PWA :3000"]
-        UI["Dashboard, 3D Zone Map, Voice & AI Tools"]
+    subgraph External["External APIs"]
+        LLM["AI Models (Cerebras & Gemini)"]
+        WX["Weather API"]
+        LK["LiveKit Audio"]
     end
 
-    SENS -->|"POST /sensor-data (3s)"| API
-    API -->|"GET /led-command (5s)"| PUMP
+    SENS -->|"Sensor data (3s)"| API
+    API -->|"Pump ON/OFF (5s)"| PUMP
     API <--> DB
     SCHED <--> DB
     API --> AI
     AI --> LLM
     API --> WX
-    UI <-->|"REST + SSE"| API
-    UI <-->|"WebRTC Audio"| LK
+    UI <-->|"Live data"| API
+    UI <-->|"Voice audio"| LK
     LK <--> VA
-    VA -->|"PUT /led-command"| API
-    VA -->|"Latest Readings"| DB
+    VA -->|"Pump control"| API
+    VA -->|"Read sensors"| DB
 ```
 
-**Data Flow:**
-1. **Hardware / Sim Loop:** ESP8266 pushes temperature, humidity, and soil moisture every 3s and polls pump state every 5s. Without hardware, built-in backend loops simulate `node_1` (Zone A) and `node_2` (Zone B).
-2. **Decision Loop:** A ReAct agent evaluates soil moisture, weather forecast, and irrigation intervals to toggle zones automatically (with a `< 20%` soil moisture fallback and manual override).
-3. **Client & Voice Loop:** The PWA consumes REST + SSE (`/agent/stream`) updates, while the LiveKit AI assistant lets farmers use voice commands to check sensors, open the leaf camera, or toggle the motor.
+**How It Works:**
+1. **Sensors & Pump:** The ESP8266 sends temperature, humidity, and soil moisture every 3 seconds and checks every 5 seconds whether to turn the pump ON or OFF. Without hardware, the backend simulates sample data for two zones.
+2. **Smart Watering:** The AI checks soil moisture, weather, and last watering time to decide when to water automatically (with manual control and a safety rule if moisture drops below 20%).
+3. **Web App & AI Assistant:** Farmers view live charts and the 3D field map in the app, or use the AI assistant to check readings, scan a leaf photo, and turn the pump ON or OFF.
 
 ---
 
