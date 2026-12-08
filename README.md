@@ -139,29 +139,6 @@ flowchart LR
 
 ---
 
-## Project Structure
-
-```text
-MITADTHACK/
-├── backend/
-│   ├── agents/voice_agent.py      # LiveKit + Sarvam voice worker
-│   ├── ai/                        # ReAct irrigation agent & Gemini crop analyzer
-│   ├── api/                       # REST + SSE routers (AI, chat, crop, fertilizer, voice)
-│   ├── config/settings.py         # Environment-backed app settings
-│   ├── data/crop_lifecycle.json   # Stage-wise crop dataset
-│   ├── db/                        # SQLAlchemy models, session, init/seed
-│   ├── services/                  # Sensor, irrigation & weather services
-│   ├── streaming/                 # AG-UI SSE bridge
-│   └── main.py                    # FastAPI entrypoint & background loops
-├── docs/images/                   # Hackathon winning photos
-├── esp/
-│   └── main.cpp                   # ESP8266 firmware
-└── frontend/
-    └── src/app/                   # Next.js App Router pages (PWA)
-```
-
----
-
 ## Quick Start
 
 > Works locally **without ESP8266 hardware or Supabase** using built-in SQLite (`smart_farm.db`) and simulated sensor data.
