@@ -16,7 +16,7 @@
 <br />
 
 <p>
-  <img src="docs/images/prize-distribution.jpg" alt="Grand Finale Prize Distribution at MIT-ADT AI Grand Challenge 2026" width="55%" />&nbsp;&nbsp;<img src="docs/images/trophy-cheque.jpg" alt="Winner Trophy — MIT-ADT AI Grand Challenge 2026" width="41.2%" />
+  <img src="docs/images/prize-distribution.jpg" alt="Grand Finale Prize Distribution at MIT-ADT AI Grand Challenge 2026" width="46%" />&nbsp;&nbsp;<img src="docs/images/trophy-cheque.jpg" alt="Winner Trophy — MIT-ADT AI Grand Challenge 2026" width="46%" />
   <br />
   <sub><b>Grand Finale Prize Distribution</b> &nbsp;·&nbsp; <b>Winner Trophy &amp; Award</b></sub>
 </p>
