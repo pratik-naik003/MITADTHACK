@@ -128,12 +128,14 @@ flowchart LR
 
 ## Tech Stack
 
-- **Frontend:** Next.js, React, Tailwind CSS, Recharts, Three.js
-- **Backend:** Python, FastAPI, SQLAlchemy
-- **Database:** SQLite / PostgreSQL (Supabase)
-- **AI & Voice:** Gemini, Cerebras, LiveKit, Sarvam AI
-- **Hardware:** ESP8266, DHT11, soil moisture sensor, relay, water pump
-- **Weather:** OpenWeatherMap
+| Area | Technologies |
+| :--- | :--- |
+| **Frontend** | Next.js, React, Tailwind CSS, Recharts, Three.js |
+| **Backend** | Python, FastAPI, SQLAlchemy |
+| **Database** | SQLite, PostgreSQL (Supabase) |
+| **AI & Voice** | Gemini, Cerebras, LiveKit, Sarvam AI |
+| **Hardware** | ESP8266, DHT11, soil moisture sensor, relay, water pump |
+| **Weather** | OpenWeatherMap |
 
 ---
 
