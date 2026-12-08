@@ -1,10 +1,14 @@
 # AI Smart Farming Platform
 
+> **Winner — MIT-ADT AI Grand Challenge 2026** (`AI for Agriculture`) · **₹1,00,000 Prize** · **Team Linear Depression** · *17 April 2026*
+
 IoT + AI platform for automated zone irrigation, crop intelligence, and voice-first field operations (Marathi by default).
 
 ---
 
 ## Problem Statement
+
+**AI-Based Smart Irrigation System (Dynamic Water Optimization)**
 
 Farmers still rely on manual intuition for irrigation, crop health, and fertilizer dosing, leading to avoidable water waste and yield loss:
 
@@ -104,6 +108,7 @@ MITADTHACK/
 │   ├── services/                  # Sensor, irrigation & weather services
 │   ├── streaming/                 # AG-UI SSE bridge
 │   └── main.py                    # FastAPI entrypoint & background loops
+├── docs/images/                   # Hackathon winning photos
 ├── esp/
 │   └── main.cpp                   # ESP8266 firmware
 └── frontend/
@@ -184,3 +189,19 @@ All keys are optional for basic dashboard/simulation runs (AI endpoints include 
 | `POST` | `/ai/chat` | Sensor-aware farming chatbot (with motor command support) |
 | `POST` | `/ai/fertilizer/recommend` | NPK dosage & product recommendations |
 | `POST` | `/voice/token` | Issue LiveKit token & dispatch voice worker |
+
+---
+
+## Hackathon Highlights
+
+**Winner — MIT-ADT AI Grand Challenge 2026** (*AI for Agriculture*) · MIT-ADT University, Pune · **₹1,00,000 Prize** · Team **Linear Depression**
+
+| Grand Finale Prize Distribution | Winner Trophy & Cheque |
+| :---: | :---: |
+| ![Prize Distribution](docs/images/prize-distribution.jpg) | ![Trophy and Winner Cheque](docs/images/trophy-cheque.jpg) |
+
+<p align="center">
+  <img src="docs/images/team-celebration.jpg" alt="Team Linear Depression celebration" width="62%" />
+  <br />
+  <sub>Team Linear Depression at MIT-ADT University, Pune (17 April 2026).</sub>
+</p>
