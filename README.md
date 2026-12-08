@@ -1,12 +1,47 @@
-# AI Smart Farming Platform
+<div align="center">
 
-> **Winner — MIT-ADT AI Grand Challenge 2026** (`AI for Agriculture`) · **₹1,00,000 Prize** · **Team Linear Depression** · *17 April 2026*
+<img src="docs/images/banner.svg" alt="AgriSense — AI-Based Smart Irrigation and Dynamic Water Optimization" width="100%" />
 
-IoT + AI platform for automated zone irrigation, crop intelligence, and voice-first field operations (Marathi by default).
+<br />
+<br />
 
-| Grand Finale Prize Distribution | Winner Trophy & Cheque |
-| :---: | :---: |
-| ![Prize Distribution](docs/images/prize-distribution.jpg) | ![Trophy and Winner Cheque](docs/images/trophy-cheque.jpg) |
+<p>
+  <img src="https://img.shields.io/badge/WINNER-MIT--ADT_AI_Grand_Challenge_2026-D4AF37?style=for-the-badge&labelColor=1F1A08" alt="Winner MIT-ADT AI Grand Challenge 2026" />
+  <img src="https://img.shields.io/badge/Track-AI_for_Agriculture-16A34A?style=for-the-badge&labelColor=092213" alt="Track AI for Agriculture" />
+  <img src="https://img.shields.io/badge/Team-Linear_Depression-0F766E?style=for-the-badge&labelColor=08201E" alt="Team Linear Depression" />
+</p>
+
+<p>
+  <em>IoT + AI platform for automated zone irrigation, crop intelligence, and Marathi voice-first field operations.</em>
+</p>
+
+<p>
+  <img src="docs/images/prize-distribution.jpg" alt="Grand Finale Prize Distribution at MIT-ADT AI Grand Challenge 2026" width="55%" />&nbsp;&nbsp;<img src="docs/images/trophy-cheque.jpg" alt="Winner Trophy — MIT-ADT AI Grand Challenge 2026" width="41.2%" />
+  <br />
+  <sub><b>Grand Finale Prize Distribution</b> (MIT-ADT University, Pune · 17 April 2026) &nbsp;·&nbsp; <b>Winner Trophy &amp; Award</b></sub>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Next.js_16-111111?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/Python_3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/ESP8266-E7352C?style=flat-square&logo=espressif&logoColor=white" alt="ESP8266" />
+  <img src="https://img.shields.io/badge/Three.js-18181B?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js" />
+  <img src="https://img.shields.io/badge/Gemini_2.5_Flash-4285F4?style=flat-square&logo=googlegemini&logoColor=white" alt="Gemini 2.5 Flash" />
+  <img src="https://img.shields.io/badge/LiveKit_%2B_Sarvam_AI-16A34A?style=flat-square" alt="LiveKit + Sarvam AI" />
+</p>
+
+<p>
+  <a href="#problem-statement">Problem Statement</a> &nbsp;·&nbsp;
+  <a href="#high-level-architecture">Architecture</a> &nbsp;·&nbsp;
+  <a href="#key-features">Features</a> &nbsp;·&nbsp;
+  <a href="#tech-stack">Tech Stack</a> &nbsp;·&nbsp;
+  <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
+  <a href="#core-api-endpoints">API</a> &nbsp;·&nbsp;
+  <a href="#team">Team</a>
+</p>
+
+</div>
 
 ---
 
@@ -20,7 +55,7 @@ Farmers still rely on manual intuition for irrigation, crop health, and fertiliz
 - **Late disease detection:** Leaf stress and nutrient issues are often spotted too late for low-cost intervention.
 - **Usability gap:** Complex English-only dashboards are impractical hands-free in the field.
 
-**Solution:** Combine an ESP8266 sensor/pump node with a FastAPI AI backend and an installable Next.js PWA featuring automated ReAct irrigation, leaf photo diagnosis, and a Marathi voice assistant that directly controls the water pump.
+**Solution:** **AgriSense** combines an ESP8266 sensor/pump node with a FastAPI AI backend and an installable Next.js PWA featuring automated ReAct irrigation, leaf photo diagnosis, and a Marathi voice assistant that directly controls the water pump.
 
 ---
 
@@ -112,7 +147,7 @@ MITADTHACK/
 │   ├── services/                  # Sensor, irrigation & weather services
 │   ├── streaming/                 # AG-UI SSE bridge
 │   └── main.py                    # FastAPI entrypoint & background loops
-├── docs/images/                   # Hackathon winning photos
+├── docs/images/                   # README banner & hackathon photos
 ├── esp/
 │   └── main.cpp                   # ESP8266 firmware
 └── frontend/
@@ -196,10 +231,16 @@ All keys are optional for basic dashboard/simulation runs (AI endpoints include 
 
 ---
 
-## Team — Linear Depression
+## Team
 
-<p align="center">
-  <img src="docs/images/team-celebration.jpg" alt="Team Linear Depression celebration" width="62%" />
-  <br />
-  <sub>MIT-ADT AI Grand Challenge 2026 Winners · MIT-ADT University, Pune (17 April 2026).</sub>
-</p>
+<div align="center">
+
+**Team Linear Depression** — Winners, *MIT-ADT AI Grand Challenge 2026* (`AI for Agriculture`)
+
+<br />
+
+<img src="docs/images/team-celebration.jpg" alt="Team Linear Depression celebration" width="62%" />
+<br />
+<sub>MIT-ADT University, Pune · 17 April 2026</sub>
+
+</div>
