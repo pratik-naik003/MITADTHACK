@@ -47,14 +47,15 @@
 
 ## Problem Statement
 
-> [!IMPORTANT]
-> **Official Track Statement:** *AI-Based Smart Irrigation System (Dynamic Water Optimization)*
+**AI-Based Smart Irrigation System (Dynamic Water Optimization)**
 
-<p align="center">
-  <img src="docs/images/problem-solution.svg" alt="Traditional Farming Problems vs AgriSense AI and IoT Solutions" width="100%" />
-</p>
+Farmers still rely on manual intuition for irrigation, crop health, and fertilizer dosing, leading to avoidable water waste and yield loss:
 
-<sub>Manual irrigation, late leaf diagnosis, and English-only dashboards waste water and yield. <b>AgriSense</b> pairs an ESP8266 sensor/pump node with a FastAPI ReAct backend and an installable Next.js PWA for automated, voice-first farming.</sub>
+- **Blind irrigation:** Pumps run on fixed schedules without real-time soil moisture or rain forecast awareness.
+- **Late disease detection:** Leaf stress and nutrient issues are often spotted too late for low-cost intervention.
+- **Usability gap:** Complex English-only dashboards are impractical hands-free in the field.
+
+**Solution:** **AgriSense** combines an ESP8266 sensor/pump node with a FastAPI AI backend and an installable Next.js PWA featuring automated ReAct irrigation, leaf photo diagnosis, and a Marathi voice assistant that directly controls the water pump.
 
 ---
 
