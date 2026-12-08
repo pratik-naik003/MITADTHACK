@@ -1,18 +1,16 @@
 <div align="center">
 
-<br />
+<h1>AgriSense</h1>
 
 <p>
-  <kbd>&nbsp;🏆 WINNER &nbsp;·&nbsp; MIT-ADT AI GRAND CHALLENGE 2026&nbsp;</kbd>
+  <strong>🏆 Winner — MIT-ADT AI Grand Challenge 2026</strong> &nbsp;·&nbsp; <em>AI for Agriculture</em>
 </p>
-
-<h1>AgriSense</h1>
 
 <h3>AI-Based Smart Irrigation System (Dynamic Water Optimization)</h3>
 
 <p>
-  <strong>Automated zone irrigation, crop health diagnosis, and hands-free AI assistant operations.</strong><br />
-  <sub>Track: <b>AI for Agriculture</b> &nbsp;·&nbsp; Team <b>Linear Depression</b> &nbsp;·&nbsp; MIT-ADT University, Pune &nbsp;·&nbsp; 17 April 2026</sub>
+  Automated zone irrigation, crop health diagnosis, and hands-free AI assistant operations.<br />
+  <sub>Team <b>Linear Depression</b> &nbsp;·&nbsp; MIT-ADT University, Pune &nbsp;·&nbsp; 17 April 2026</sub>
 </p>
 
 <br />
