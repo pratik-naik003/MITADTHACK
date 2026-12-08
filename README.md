@@ -28,6 +28,7 @@
 <p>
   <a href="#problem-statement">Problem Statement</a> &nbsp;·&nbsp;
   <a href="#key-features">Features</a> &nbsp;·&nbsp;
+  <a href="#how-it-works">How It Works</a> &nbsp;·&nbsp;
   <a href="#high-level-architecture">Architecture</a> &nbsp;·&nbsp;
   <a href="#tech-stack">Tech Stack</a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
@@ -62,6 +63,15 @@ Most farmers still water crops and check plant health by guesswork, which wastes
 - **Leaf Disease Detection** — Take or upload a leaf photo to see visible symptoms, severity, and simple advice.
 - **Farm Chat & Fertilizer Guide** — Ask farming questions, control the pump by text, and get simple fertilizer plans.
 - **Crop Guide & Mobile App** — Stage-by-stage crop guides in an installable web app with offline support.
+
+---
+
+## How It Works
+
+1. **Read the field:** Sensors send live soil moisture, temperature, and humidity.
+2. **Decide watering:** The AI checks soil moisture, weather, and last watering time to decide if crops need water.
+3. **Run the pump:** The pump turns ON or OFF automatically *(with manual control and a safety rule if soil gets too dry)*.
+4. **Stay in control:** Farmers view charts and the 3D map in the app, check leaf photos, or control the pump using the AI assistant.
 
 ---
 
@@ -113,11 +123,6 @@ flowchart LR
     VA -->|"Pump control"| API
     VA -->|"Read sensors"| DB
 ```
-
-**How It Works:**
-1. **Sensors & Pump:** The ESP8266 sends temperature, humidity, and soil moisture every 3 seconds and checks every 5 seconds whether to turn the pump ON or OFF. Without hardware, the backend simulates sample data for two zones.
-2. **Smart Watering:** The AI checks soil moisture, weather, and last watering time to decide when to water automatically (with manual control and a safety rule if moisture drops below 20%).
-3. **Web App & AI Assistant:** Farmers view live charts and the 3D field map in the app, or use the AI assistant to check readings, scan a leaf photo, and turn the pump ON or OFF.
 
 ---
 
