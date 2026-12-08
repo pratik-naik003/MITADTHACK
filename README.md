@@ -4,6 +4,10 @@
 
 IoT + AI platform for automated zone irrigation, crop intelligence, and voice-first field operations (Marathi by default).
 
+| Grand Finale Prize Distribution | Winner Trophy & Cheque |
+| :---: | :---: |
+| ![Prize Distribution](docs/images/prize-distribution.jpg) | ![Trophy and Winner Cheque](docs/images/trophy-cheque.jpg) |
+
 ---
 
 ## Problem Statement
@@ -192,16 +196,10 @@ All keys are optional for basic dashboard/simulation runs (AI endpoints include 
 
 ---
 
-## Hackathon Highlights
-
-**Winner — MIT-ADT AI Grand Challenge 2026** (*AI for Agriculture*) · MIT-ADT University, Pune · **₹1,00,000 Prize** · Team **Linear Depression**
-
-| Grand Finale Prize Distribution | Winner Trophy & Cheque |
-| :---: | :---: |
-| ![Prize Distribution](docs/images/prize-distribution.jpg) | ![Trophy and Winner Cheque](docs/images/trophy-cheque.jpg) |
+## Team — Linear Depression
 
 <p align="center">
   <img src="docs/images/team-celebration.jpg" alt="Team Linear Depression celebration" width="62%" />
   <br />
-  <sub>Team Linear Depression at MIT-ADT University, Pune (17 April 2026).</sub>
+  <sub>MIT-ADT AI Grand Challenge 2026 Winners · MIT-ADT University, Pune (17 April 2026).</sub>
 </p>
