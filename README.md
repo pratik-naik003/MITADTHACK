@@ -27,8 +27,8 @@
 
 <p>
   <a href="#problem-statement">Problem Statement</a> &nbsp;·&nbsp;
-  <a href="#high-level-architecture">Architecture</a> &nbsp;·&nbsp;
   <a href="#key-features">Features</a> &nbsp;·&nbsp;
+  <a href="#high-level-architecture">Architecture</a> &nbsp;·&nbsp;
   <a href="#tech-stack">Tech Stack</a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
   <a href="#core-api-endpoints">API</a> &nbsp;·&nbsp;
@@ -50,6 +50,18 @@ Most farmers still water crops and check plant health by guesswork, which wastes
 - **Hard to use:** Complex English dashboards are difficult to use while working on the farm.
 
 **Solution:** **AgriSense** uses live field sensors and weather data to automate watering, checks leaf photos for problems, and gives farmers a simple AI assistant to turn the pump on or off.
+
+---
+
+## Key Features
+
+- **Live Farm Dashboard** — View real-time soil moisture, temperature, humidity, pH, water usage, charts, and local weather.
+- **Smart Watering & 3D Map** — Auto and manual pump control for Zone A & B with a 3D field moisture map.
+- **Live AI Decisions** — Shows step by step why the system decides to turn watering ON or OFF in real time.
+- **AI Assistant** — Talk hands-free to check sensor readings, open the leaf camera, or turn the pump ON/OFF.
+- **Leaf Disease Detection** — Take or upload a leaf photo to see visible symptoms, severity, and simple advice.
+- **Farm Chat & Fertilizer Guide** — Ask farming questions, control the pump by text, and get simple fertilizer plans.
+- **Crop Guide & Mobile App** — Stage-by-stage crop guides in an installable web app with offline support.
 
 ---
 
@@ -106,18 +118,6 @@ flowchart LR
 1. **Sensors & Pump:** The ESP8266 sends temperature, humidity, and soil moisture every 3 seconds and checks every 5 seconds whether to turn the pump ON or OFF. Without hardware, the backend simulates sample data for two zones.
 2. **Smart Watering:** The AI checks soil moisture, weather, and last watering time to decide when to water automatically (with manual control and a safety rule if moisture drops below 20%).
 3. **Web App & AI Assistant:** Farmers view live charts and the 3D field map in the app, or use the AI assistant to check readings, scan a leaf photo, and turn the pump ON or OFF.
-
----
-
-## Key Features
-
-- **Live Telemetry & Weather** — Real-time soil moisture, temperature, humidity, pH, water usage, trend charts, and OpenWeatherMap forecasts.
-- **Smart Irrigation & 3D Zone Map** — Manual/auto control for Zone A & B with an interactive Three.js moisture visualization.
-- **ReAct Irrigation Agent** — Transparent step-by-step (`Thought -> Action -> Observation`) decisions streamed live over SSE.
-- **AI Assistant** — Hands-free LiveKit + Sarvam AI assistant for sensor queries, camera capture triggers, and pump control.
-- **Leaf Disease Detection** — Upload/capture a leaf image for structured Gemini 2.5 Flash symptom & severity analysis (with optional sensor context).
-- **AI Chatbot & NPK Advisor** — Sensor-aware farming chat (supports motor ON/OFF commands) and stage-based fertilizer dosage plans.
-- **Crop Advisor & PWA Support** — Stage-wise crop lifecycle data, guides, and installable offline-capable mobile UI.
 
 ---
 
