@@ -31,8 +31,7 @@
   <a href="#how-it-works">How It Works</a> &nbsp;·&nbsp;
   <a href="#high-level-architecture">Architecture</a> &nbsp;·&nbsp;
   <a href="#tech-stack">Tech Stack</a> &nbsp;·&nbsp;
-  <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
-  <a href="#core-api-endpoints">API</a> &nbsp;·&nbsp;
+  <a href="#developer-guide">Developer Guide</a> &nbsp;·&nbsp;
   <a href="#team">Team</a>
 </p>
 
@@ -139,23 +138,26 @@ flowchart LR
 
 ---
 
-## Quick Start
+## Developer Guide
 
-> Works locally **without ESP8266 hardware or Supabase** using built-in SQLite (`smart_farm.db`) and simulated sensor data.
+<details>
+<summary><b>Run Locally (Quick Start)</b></summary>
 
-### 1. Backend (`:8000`)
+Works locally without hardware or Supabase using built-in SQLite (`smart_farm.db`).
+
+**1. Backend**
 
 ```bash
 cd backend
 python -m venv .venv
-# Windows: .venv\Scripts\Activate.ps1  |  Linux/macOS: source .venv/bin/activate
+# Windows: .venv\Scripts\Activate.ps1 | Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-API docs: `http://localhost:8000/docs`
+Runs at `http://localhost:8000` (API docs at `/docs`).
 
-### 2. Frontend (`:3000`)
+**2. Frontend**
 
 ```bash
 cd frontend
@@ -163,54 +165,56 @@ npm install
 npm run dev
 ```
 
-App URL: `http://localhost:3000` *(defaults to `http://localhost:8000`; override via `NEXT_PUBLIC_BACKEND_URL` in `frontend/.env.local`)*.
+Runs at `http://localhost:3000`. To point to a different backend URL, set `NEXT_PUBLIC_BACKEND_URL` in `frontend/.env.local`.
 
-### 3. Voice Worker *(Optional)*
-
-Requires LiveKit and Sarvam keys in `backend/.env`:
+**3. Voice Assistant *(Optional)***
 
 ```bash
 cd backend
 python -m agents.voice_agent dev
 ```
 
-### 4. ESP8266 Firmware *(Optional)*
+**4. ESP8266 Hardware *(Optional)***
 
-Update `SERVER_BASE` in `esp/main.cpp` to your backend machine's local IP (`http://<YOUR_IP>:8000`) and flash onto ESP8266.
+Set `SERVER_BASE` in `esp/main.cpp` to `http://<YOUR_LOCAL_IP>:8000` and flash the board.
 
----
+</details>
 
-## Environment Variables (`backend/.env`)
+<details>
+<summary><b>Environment Variables</b></summary>
 
-All keys are optional for basic dashboard/simulation runs (AI endpoints include fallbacks).
+Create `backend/.env` with the keys below (optional for basic local runs; local SQLite is used by default):
 
-| Variable | Purpose | Required For |
-| --- | --- | --- |
-| `SUPABASE_DB_URL` | PostgreSQL URI (defaults to `sqlite:///./smart_farm.db`) | External Postgres / Supabase |
-| `CEREBRAS_API_KEY` | Cerebras LLM (`CEREBRAS_MODEL`, default `llama-3.3-70b`) | ReAct agent, Chatbot, Fertilizer |
-| `GOOGLE_API_KEY` | Gemini 2.5 Flash vision | Leaf disease analysis |
-| `OPENWEATHER_API_KEY` | Live weather (`OPENWEATHER_CITY`, default `Pune`) | Weather widget & rain skip |
-| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | WebRTC voice room & dispatch | Voice assistant |
-| `SARVAM_API_KEY` | Sarvam STT / LLM / TTS (`VOICE_LANGUAGE_CODE`, default `mr-IN`) | Voice assistant |
-| `BACKEND_API_BASE` | Backend URL for voice worker (default `http://127.0.0.1:8000`) | Voice motor control |
+| Variable | Used For |
+| :--- | :--- |
+| `SUPABASE_DB_URL` | External PostgreSQL / Supabase URI |
+| `CEREBRAS_API_KEY` | Watering agent, chatbot, and fertilizer plans |
+| `GOOGLE_API_KEY` | Leaf photo disease detection |
+| `OPENWEATHER_API_KEY` | Live weather forecast (`OPENWEATHER_CITY`, default `Pune`) |
+| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Voice assistant audio rooms |
+| `SARVAM_API_KEY` | Voice speech-to-text, LLM, and text-to-speech |
+| `BACKEND_API_BASE` | Backend URL for voice pump control (default `http://127.0.0.1:8000`) |
 
----
+</details>
 
-## Core API Endpoints
+<details>
+<summary><b>API Endpoints</b></summary>
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `POST` / `GET` | `/sensor-data` | Ingest or read latest node telemetry |
-| `GET` / `PUT` | `/led-command` | Poll or set pump state (`ON` / `OFF`) |
-| `GET` / `PUT` | `/dashboard/irrigation` | Read or update zone irrigation & manual override |
-| `GET` | `/dashboard/overview` | Current KPIs for a device |
-| `GET` | `/dashboard/weather` | Cached OpenWeatherMap current + forecast |
-| `POST` | `/ai/irrigation/run-all` | Run ReAct irrigation agent across zones |
-| `GET` | `/agent/stream` | Live SSE stream of agent state & events |
-| `POST` | `/ai/crop-analysis/analyze` | Analyze uploaded leaf image |
-| `POST` | `/ai/chat` | Sensor-aware farming chatbot (with motor command support) |
-| `POST` | `/ai/fertilizer/recommend` | NPK dosage & product recommendations |
-| `POST` | `/voice/token` | Issue LiveKit token & dispatch voice worker |
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `POST` / `GET` | `/sensor-data` | Send or read latest sensor readings |
+| `GET` / `PUT` | `/led-command` | Read or set water pump (`ON` / `OFF`) |
+| `GET` / `PUT` | `/dashboard/irrigation` | Read or update zone watering and manual override |
+| `GET` | `/dashboard/overview` | Latest summary for a farm node |
+| `GET` | `/dashboard/weather` | Current weather and forecast |
+| `POST` | `/ai/irrigation/run-all` | Run AI watering check for all zones |
+| `GET` | `/agent/stream` | Live updates of AI agent decisions |
+| `POST` | `/ai/crop-analysis/analyze` | Check an uploaded leaf photo |
+| `POST` | `/ai/chat` | Farming chatbot (also supports pump ON/OFF) |
+| `POST` | `/ai/fertilizer/recommend` | Fertilizer plan for a crop stage |
+| `POST` | `/voice/token` | Start a voice assistant session |
+
+</details>
 
 ---
 
