@@ -128,12 +128,12 @@ flowchart LR
 
 ## Tech Stack
 
-| Layer | Stack |
-| --- | --- |
-| **Hardware** | ESP8266, DHT11 (`D2`), Soil Moisture (`A0`), Active-LOW Relay (`D6`), LEDs (`D1`, `D5`), WiFiManager |
-| **Backend** | Python 3.10+, FastAPI, SQLAlchemy, SQLite (default) / PostgreSQL (Supabase compatible) |
-| **AI & Voice** | Cerebras (`llama-3.3-70b`), Google Gemini 2.5 Flash, LiveKit Agents, Sarvam AI (`saaras:v3`, `sarvam-30b`, `bulbul:v3`), Silero VAD |
-| **Frontend** | Next.js 16, React 19, Tailwind CSS v4, Recharts, Three.js, LiveKit Client, PWA |
+- **Frontend:** Next.js, React, Tailwind CSS, Recharts, Three.js
+- **Backend:** Python, FastAPI, SQLAlchemy
+- **Database:** SQLite / PostgreSQL (Supabase)
+- **AI & Voice:** Gemini, Cerebras, LiveKit, Sarvam AI
+- **Hardware:** ESP8266, DHT11, soil moisture sensor, relay, water pump
+- **Weather:** OpenWeatherMap
 
 ---
 
