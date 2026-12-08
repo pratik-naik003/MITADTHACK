@@ -12,7 +12,7 @@
 </p>
 
 <p>
-  <em>IoT + AI platform for automated zone irrigation, crop intelligence, and Marathi voice-first field operations.</em>
+  <em>IoT + AI platform for automated zone irrigation, crop intelligence, and voice-first AI assistant operations.</em>
 </p>
 
 <p>
@@ -55,7 +55,7 @@ Farmers still rely on manual intuition for irrigation, crop health, and fertiliz
 - **Late disease detection:** Leaf stress and nutrient issues are often spotted too late for low-cost intervention.
 - **Usability gap:** Complex English-only dashboards are impractical hands-free in the field.
 
-**Solution:** **AgriSense** combines an ESP8266 sensor/pump node with a FastAPI AI backend and an installable Next.js PWA featuring automated ReAct irrigation, leaf photo diagnosis, and a Marathi voice assistant that directly controls the water pump.
+**Solution:** **AgriSense** combines an ESP8266 sensor/pump node with a FastAPI AI backend and an installable Next.js PWA featuring automated ReAct irrigation, leaf photo diagnosis, and an AI assistant that directly controls the water pump.
 
 ---
 
@@ -106,7 +106,7 @@ flowchart LR
 **Data Flow:**
 1. **Hardware / Sim Loop:** ESP8266 pushes temperature, humidity, and soil moisture every 3s and polls pump state every 5s. Without hardware, built-in backend loops simulate `node_1` (Zone A) and `node_2` (Zone B).
 2. **Decision Loop:** A ReAct agent evaluates soil moisture, weather forecast, and irrigation intervals to toggle zones automatically (with a `< 20%` soil moisture fallback and manual override).
-3. **Client & Voice Loop:** The PWA consumes REST + SSE (`/agent/stream`) updates, while the LiveKit worker lets farmers speak in Marathi to check sensors, open the leaf camera, or toggle the motor.
+3. **Client & Voice Loop:** The PWA consumes REST + SSE (`/agent/stream`) updates, while the LiveKit AI assistant lets farmers use voice commands to check sensors, open the leaf camera, or toggle the motor.
 
 ---
 
@@ -115,7 +115,7 @@ flowchart LR
 - **Live Telemetry & Weather** — Real-time soil moisture, temperature, humidity, pH, water usage, trend charts, and OpenWeatherMap forecasts.
 - **Smart Irrigation & 3D Zone Map** — Manual/auto control for Zone A & B with an interactive Three.js moisture visualization.
 - **ReAct Irrigation Agent** — Transparent step-by-step (`Thought -> Action -> Observation`) decisions streamed live over SSE.
-- **Marathi Voice Assistant** — Hands-free LiveKit + Sarvam AI assistant for sensor queries, camera capture triggers, and pump control.
+- **AI Assistant** — Hands-free LiveKit + Sarvam AI assistant for sensor queries, camera capture triggers, and pump control.
 - **Leaf Disease Detection** — Upload/capture a leaf image for structured Gemini 2.5 Flash symptom & severity analysis (with optional sensor context).
 - **AI Chatbot & NPK Advisor** — Sensor-aware farming chat (supports motor ON/OFF commands) and stage-based fertilizer dosage plans.
 - **Crop Advisor & PWA Support** — Stage-wise crop lifecycle data, guides, and installable offline-capable mobile UI.
